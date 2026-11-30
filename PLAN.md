@@ -122,6 +122,9 @@ Haversine distance to goal divided by the max speed on the network. This is admi
 - Any signed-in user's incident takes effect immediately. The owner or an admin can remove it, it expires automatically, and reporting is rate limited (Phase 5).
 - Departure times are Karachi time (`Asia/Karachi`). Traffic is fixed for the duration of one search.
 - For departures within 15 minutes of now, stored `edge_traffic` replaces the profile estimate (it is not multiplied on top). Other times use the time-of-day profile plus repeatable (seeded) hotspot and jitter values.
+- Estimated slowdown = `1 + (profile - 1) * hotspot * jitter + occasional surge`, then rounded to the nearest congestion level, so travel time always uses one of the five level multipliers.
+- Incident slowdowns: accident 2.0, roadwork 1.5. Several on one road do not stack (the largest applies).
+- Simulated traffic comes from a `TrafficProvider` interface, so a real feed can replace it.
 
 ---
 
@@ -134,6 +137,7 @@ Haversine distance to goal divided by the max speed on the network. This is admi
 | `edges` | id, from_node (FK), to_node (FK), length_m, road_type, speed_limit_kmh, name, one_way, geometry (jsonb or text polyline) |
 | `traffic_profiles` | id, road_type, hour_of_day, multiplier |
 | `edge_traffic` | edge_id (PK/FK), level, multiplier, updated_at |
+| `traffic_state` | single row: id (= 1), provider, updated_at (when live traffic was last computed) |
 | `incidents` | id, edge_id (FK), type (closure/accident/roadwork), both_directions (default true), reported_by (FK), starts_at, ends_at, active |
 | `route_queries` | id, user_id (nullable), start_node, end_node, algorithm, mode, departure_time, created_at |
 | `algorithm_runs` | id, query_id (FK), algorithm, found, stop_reason, path_cost, distance_m, nodes_expanded, max_frontier, runtime_ms, path (jsonb), path_edge_ids (jsonb), explored_order (jsonb) |
@@ -141,7 +145,7 @@ Haversine distance to goal divided by the max speed on the network. This is admi
 
 Indexes: `edges(from_node)`, `edges(to_node)`, `nodes(lat, lng)`, `incidents(active, edge_id)`, `route_queries(user_id, created_at)`.
 
-Startup: the API loads nodes and edges into an in-memory adjacency list (cached), applies current traffic, and refreshes the cache on traffic ticks and incident changes. Algorithms never hit the DB per step.
+Startup: the API loads nodes and edges into an in-memory adjacency list (cached). Traffic and incidents are not written into that graph: both depend on departure time, so each query layers its conditions over it, and a closed edge is excluded from that search. The live traffic cache refreshes on traffic ticks and the incident cache on incident changes and ticks. `edge_traffic` holds only congested edges (no row means free). Algorithms never hit the DB per step.
 
 ---
 
@@ -156,9 +160,9 @@ Startup: the API loads nodes and edges into an in-memory adjacency list (cached)
 | POST | `/route` | Body: start, end, algorithm, mode, departureTime. Returns path, cost, distance, ETA, stats |
 | POST | `/route/compare` | Run all algorithms on the same query, return a comparison table |
 | GET | `/route/:id/trace?algorithm=` | Stored explored-node order of one algorithm's run, for the search animation |
-| GET | `/traffic` | Current congestion for edges in a bbox |
+| GET | `/traffic?bbox=west,south,east,north&time=&limit=` | Congestion and incidents for edges in view, major roads first, at most 3000 |
 | POST | `/incidents` | Report closure (auth) |
-| GET/DELETE | `/incidents`, `/incidents/:id` | List / resolve (admin or owner) |
+| GET/DELETE | `/incidents`, `/incidents/:id` | List (public, reporter hidden) / resolve (admin or owner) |
 | GET/POST/DELETE | `/saved-routes` | Saved routes (auth) |
 | GET | `/history` | User's past queries (auth) |
 | GET | `/admin/stats` | Usage and algorithm stats (admin) |
@@ -301,6 +305,6 @@ Gotchas:
 ## 12. Progress checklist
 - [x] Phase 1: Foundation and road data
 - [x] Phase 2: Routing core and route API
-- [ ] Phase 3: Traffic engine and incidents
+- [x] Phase 3: Traffic engine and incidents
 - [ ] Phase 4: Frontend
 - [ ] Phase 5: Production hardening and delivery

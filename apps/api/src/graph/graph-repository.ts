@@ -43,6 +43,9 @@ export function loadGraphData(db: Database): Promise<GraphData> {
           to: edges.toNode,
           lengthM: edges.lengthM,
           speedLimitKmh: edges.speedLimitKmh,
+          roadType: edges.roadType,
+          name: edges.name,
+          oneWay: edges.oneWay,
           geometry: edges.geometry,
         })
         .from(edges),

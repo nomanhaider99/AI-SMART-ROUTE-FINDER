@@ -113,6 +113,17 @@ export const edgeTraffic = pgTable(
   (table) => [check('edge_traffic_multiplier_min', sql`${table.multiplier} >= 1`)],
 );
 
+/** A single row recording when the live traffic state was last computed. */
+export const trafficState = pgTable(
+  'traffic_state',
+  {
+    id: smallint('id').primaryKey().default(1),
+    provider: text('provider').notNull(),
+    updatedAt: timestamptz('updated_at').notNull(),
+  },
+  (table) => [check('traffic_state_single_row', sql`${table.id} = 1`)],
+);
+
 export const incidents = pgTable(
   'incidents',
   {

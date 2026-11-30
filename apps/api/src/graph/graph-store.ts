@@ -1,36 +1,116 @@
 /** The in-memory road graph. Searches only ever read from here, never from the DB. */
 import { createGraph, type Graph, type GraphEdge, type GraphNode } from '@trf/routing-core';
+import { ROAD_TYPES, type RoadType } from '@trf/shared';
 import type { EdgeGeometry } from '../db/schema';
 import { HttpError } from '../http/errors';
+import type { TrafficRoad } from '../traffic/provider';
 import { createSpatialIndex, type SpatialIndex } from './spatial-index';
+
+export interface RoadAttributes {
+  roadType: RoadType;
+  name: string | null;
+  oneWay: boolean;
+  geometry: EdgeGeometry;
+}
 
 export interface GraphData {
   nodes: GraphNode[];
-  edges: (GraphEdge & { geometry: EdgeGeometry })[];
+  edges: (GraphEdge & RoadAttributes)[];
+}
+
+/** Display and traffic details of one directed edge. */
+export interface Road extends RoadAttributes {
+  id: number;
+  bounds: { minLat: number; minLng: number; maxLat: number; maxLng: number };
 }
 
 /** One consistent, immutable view of the road network. */
 export interface GraphSnapshot {
   graph: Graph;
-  edgeGeometry: ReadonlyMap<number, EdgeGeometry>;
+  roads: ReadonlyMap<number, Road>;
+  /** Most important road types first (motorway ... residential). */
+  roadsByImportance: readonly Road[];
+  trafficRoads: readonly TrafficRoad[];
   spatialIndex: SpatialIndex;
 }
 
+function boundsOf(geometry: EdgeGeometry): Road['bounds'] {
+  const bounds = { minLat: Infinity, minLng: Infinity, maxLat: -Infinity, maxLng: -Infinity };
+  for (const [lat, lng] of geometry) {
+    bounds.minLat = Math.min(bounds.minLat, lat);
+    bounds.maxLat = Math.max(bounds.maxLat, lat);
+    bounds.minLng = Math.min(bounds.minLng, lng);
+    bounds.maxLng = Math.max(bounds.maxLng, lng);
+  }
+  return bounds;
+}
+
 export function buildSnapshot({ nodes, edges }: GraphData): GraphSnapshot {
+  const graph = createGraph(
+    nodes,
+    edges.map(({ id, from, to, lengthM, speedLimitKmh }) => ({
+      id,
+      from,
+      to,
+      lengthM,
+      speedLimitKmh,
+    })),
+  );
+
+  const roads = new Map<number, Road>();
+  const trafficRoads: TrafficRoad[] = [];
+  for (const { id, roadType, name, oneWay, geometry } of edges) {
+    const bounds = boundsOf(geometry);
+    roads.set(id, { id, roadType, name, oneWay, geometry, bounds });
+    trafficRoads.push({
+      id,
+      roadType,
+      midpoint: {
+        lat: (bounds.minLat + bounds.maxLat) / 2,
+        lng: (bounds.minLng + bounds.maxLng) / 2,
+      },
+    });
+  }
+
+  const rank = new Map(ROAD_TYPES.map((type, index) => [type, index]));
+  const roadsByImportance = [...roads.values()].sort(
+    (a, b) => (rank.get(a.roadType) ?? 0) - (rank.get(b.roadType) ?? 0) || a.id - b.id,
+  );
+
   return {
-    graph: createGraph(
-      nodes,
-      edges.map(({ id, from, to, lengthM, speedLimitKmh }) => ({
-        id,
-        from,
-        to,
-        lengthM,
-        speedLimitKmh,
-      })),
-    ),
-    edgeGeometry: new Map(edges.map((edge) => [edge.id, edge.geometry])),
+    graph,
+    roads,
+    roadsByImportance,
+    trafficRoads,
     spatialIndex: createSpatialIndex(nodes),
   };
+}
+
+/**
+ * The opposite direction of a two-way road: the edge running back along the same
+ * geometry. One-way roads have none.
+ */
+export function twinOf({ graph, roads }: GraphSnapshot, edgeId: number): number | undefined {
+  const edge = graph.edge(edgeId);
+  const road = roads.get(edgeId);
+  if (!edge || !road || road.oneWay) return undefined;
+  const index = graph.indexOf(edge.to);
+  if (index === undefined) return undefined;
+
+  return graph.arcsFrom(index).find(({ edge: candidate }) => {
+    const other = roads.get(candidate.id);
+    if (candidate.id === edgeId || candidate.to !== edge.from || !other || other.oneWay) {
+      return false;
+    }
+    const length = road.geometry.length;
+    return (
+      other.geometry.length === length &&
+      other.geometry.every(([lat, lng], i) => {
+        const mirrored = road.geometry[length - 1 - i];
+        return mirrored?.[0] === lat && mirrored[1] === lng;
+      })
+    );
+  })?.edge.id;
 }
 
 export interface GraphStoreEvents {

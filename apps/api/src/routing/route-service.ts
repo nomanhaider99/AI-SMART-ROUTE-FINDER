@@ -1,4 +1,9 @@
-import { SEARCH_ALGORITHMS, travelTimeS, type SearchResult } from '@trf/routing-core';
+import {
+  SEARCH_ALGORITHMS,
+  travelTimeS,
+  type ConditionLookup,
+  type SearchResult,
+} from '@trf/routing-core';
 import type { Algorithm, LatLngInput, RouteMode, RouteResult, SnappedPoint } from '@trf/shared';
 import type { EdgeGeometry } from '../db/schema';
 import type { GraphSnapshot } from '../graph/graph-store';
@@ -36,6 +41,11 @@ export interface RunOptions {
   dfsMaxExpansions: number;
 }
 
+export interface RunContext extends RouteRequestContext {
+  /** Traffic and incidents at the departure time, fixed for the whole search. */
+  conditions: ConditionLookup;
+}
+
 const finiteOrNull = (value: number): number | null => (Number.isFinite(value) ? value : null);
 
 /** Joins the edge polylines of a path, without repeating the shared end points. */
@@ -48,7 +58,7 @@ function pathGeometry(snapshot: GraphSnapshot, search: SearchResult): EdgeGeomet
   }
   const geometry: EdgeGeometry = [];
   for (const edgeId of search.pathEdgeIds) {
-    const points = snapshot.edgeGeometry.get(edgeId) ?? [];
+    const points = snapshot.roads.get(edgeId)?.geometry ?? [];
     for (let i = geometry.length === 0 ? 0 : 1; i < points.length; i++) {
       const point = points[i];
       if (point) geometry.push(point);
@@ -57,29 +67,34 @@ function pathGeometry(snapshot: GraphSnapshot, search: SearchResult): EdgeGeomet
   return geometry;
 }
 
-/** Travel time along the path. Phase 3 will pass the current conditions here. */
-function pathDurationS(snapshot: GraphSnapshot, search: SearchResult): number | null {
+/** Travel time along the path under the same conditions the search used. */
+function pathDurationS(
+  snapshot: GraphSnapshot,
+  search: SearchResult,
+  conditions: ConditionLookup,
+): number | null {
   if (!search.found) return null;
   return search.pathEdgeIds.reduce((total, edgeId) => {
     const edge = snapshot.graph.edge(edgeId);
     if (!edge) throw new Error(`Path refers to unknown edge ${edgeId}`);
-    return total + travelTimeS(edge);
+    return total + travelTimeS(edge, conditions(edge));
   }, 0);
 }
 
 export function runAlgorithm(
   snapshot: GraphSnapshot,
-  context: RouteRequestContext,
+  context: RunContext,
   algorithm: Algorithm,
   options: RunOptions,
 ): { result: RouteResult; run: StoredRun } {
   const search = SEARCH_ALGORITHMS[algorithm](snapshot.graph, context.startNode, context.endNode, {
     mode: context.mode,
+    conditions: context.conditions,
     clock: () => performance.now(),
     ...(algorithm === 'dfs' ? { maxExpansions: options.dfsMaxExpansions } : {}),
   });
 
-  const durationS = pathDurationS(snapshot, search);
+  const durationS = pathDurationS(snapshot, search, context.conditions);
   const { found, stopReason, nodesExpanded, maxFrontier, runtimeMs, path, pathEdgeIds } = search;
   const distanceM = finiteOrNull(search.distanceM);
   const cost = finiteOrNull(search.cost);

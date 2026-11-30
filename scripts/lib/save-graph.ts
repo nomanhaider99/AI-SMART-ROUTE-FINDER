@@ -1,4 +1,4 @@
-import { edges, incidents, nodes, routeQueries, type Database } from '@trf/api/db';
+import { edges, incidents, nodes, routeQueries, trafficState, type Database } from '@trf/api/db';
 import { count, sql } from 'drizzle-orm';
 import type { RoadGraph } from './osm-graph';
 
@@ -31,6 +31,8 @@ export async function saveRoadGraph(db: Database, graph: RoadGraph, force: boole
     }
 
     await tx.execute(sql`truncate table ${nodes}, ${edges} restart identity cascade`);
+    // Stored live traffic described the old roads; force it to be recomputed.
+    await tx.delete(trafficState);
 
     const idByOsmId = new Map<number, number>();
     for (const batch of batches(graph.nodes, BATCH_SIZE)) {

@@ -1,16 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import type { HealthResponse } from '@trf/shared';
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFoundHandler } from './http/errors';
+import { createAuthRouter } from './routes/auth-routes';
+import { createIncidentRouter, type IncidentDependencies } from './routes/incident-routes';
+import { createTrafficRouter, type TrafficDependencies } from './routes/traffic-routes';
 import { createGraphRouter, type GraphRouteDependencies } from './routes/graph-routes';
 import { createRouteRouter, type RouteDependencies } from './routes/route-routes';
 
 /** What the HTTP layer needs from the outside world; tests substitute fakes. */
-export interface AppDependencies extends GraphRouteDependencies, RouteDependencies {
+export interface AppDependencies
+  extends GraphRouteDependencies, RouteDependencies, IncidentDependencies, TrafficDependencies {
   logger: Logger;
   corsOrigins: string[];
   pingDatabase: () => Promise<void>;
@@ -38,6 +43,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use(helmet());
   app.use(cors({ origin: deps.corsOrigins, credentials: true }));
   app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
 
   const api = Router();
 
@@ -59,6 +65,9 @@ export function createApp(deps: AppDependencies): Express {
 
   api.use('/graph', createGraphRouter(deps));
   api.use('/route', createRouteRouter(deps));
+  api.use('/auth', createAuthRouter(deps.auth));
+  api.use('/incidents', createIncidentRouter(deps));
+  api.use('/traffic', createTrafficRouter(deps));
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);

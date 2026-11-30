@@ -18,6 +18,8 @@ export interface StoredRun {
 }
 
 export interface NewRoute {
+  /** Null for anonymous queries. */
+  userId: number | null;
   startNode: number;
   endNode: number;
   algorithm: QueryAlgorithm;
@@ -26,11 +28,16 @@ export interface NewRoute {
   runs: StoredRun[];
 }
 
+export interface StoredQuery {
+  userId: number | null;
+  /** Algorithms that ran, in order. */
+  algorithms: Algorithm[];
+}
+
 export interface RouteRepository {
   /** Stores a query with all its runs, atomically. Returns the query id. */
   save(route: NewRoute): Promise<number>;
-  /** Algorithms that ran for a query; empty if the query does not exist. */
-  listAlgorithms(queryId: number): Promise<Algorithm[]>;
+  findQuery(queryId: number): Promise<StoredQuery | undefined>;
   getExploredOrder(queryId: number, algorithm: Algorithm): Promise<number[] | undefined>;
 }
 
@@ -49,13 +56,15 @@ export function createRouteRepository(db: Database): RouteRepository {
         return inserted.id;
       }),
 
-    listAlgorithms: async (queryId) => {
+    findQuery: async (queryId) => {
       const rows = await db
-        .select({ algorithm: algorithmRuns.algorithm })
-        .from(algorithmRuns)
-        .where(eq(algorithmRuns.queryId, queryId))
+        .select({ userId: routeQueries.userId, algorithm: algorithmRuns.algorithm })
+        .from(routeQueries)
+        .innerJoin(algorithmRuns, eq(algorithmRuns.queryId, routeQueries.id))
+        .where(eq(routeQueries.id, queryId))
         .orderBy(asc(algorithmRuns.id));
-      return rows.map((row) => row.algorithm);
+      const [first] = rows;
+      return first && { userId: first.userId, algorithms: rows.map((row) => row.algorithm) };
     },
 
     getExploredOrder: async (queryId, algorithm) => {

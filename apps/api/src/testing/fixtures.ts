@@ -1,8 +1,7 @@
-/** Small road networks and fakes for API tests. */
+/** Small road networks for API tests. */
 import { haversineM, type GraphNode } from '@trf/routing-core';
-import type { Algorithm } from '@trf/shared';
+import type { RoadType } from '@trf/shared';
 import type { GraphData } from '../graph/graph-store';
-import type { NewRoute, RouteRepository, StoredRun } from '../routing/route-repository';
 
 export const NODES = {
   west: { id: 1, lat: 24.85, lng: 67.0 },
@@ -12,13 +11,28 @@ export const NODES = {
   exitOnly: { id: 4, lat: 24.9, lng: 67.0 },
 } as const satisfies Record<string, GraphNode>;
 
-function road(id: number, from: GraphNode, to: GraphNode): GraphData['edges'][number] {
+interface RoadOptions {
+  roadType?: RoadType;
+  speedLimitKmh?: number;
+  name?: string;
+  oneWay?: boolean;
+}
+
+function road(
+  id: number,
+  from: GraphNode,
+  to: GraphNode,
+  { roadType = 'residential', speedLimitKmh = 36, name, oneWay = false }: RoadOptions = {},
+): GraphData['edges'][number] {
   return {
     id,
     from: from.id,
     to: to.id,
     lengthM: haversineM(from, to),
-    speedLimitKmh: 36,
+    speedLimitKmh,
+    roadType,
+    name: name ?? null,
+    oneWay,
     geometry: [
       [from.lat, from.lng],
       [to.lat, to.lng],
@@ -26,33 +40,51 @@ function road(id: number, from: GraphNode, to: GraphNode): GraphData['edges'][nu
   };
 }
 
+/** Both directions of a two-way road, with ids `id` and `id + 1`. */
+const twoWay = (id: number, a: GraphNode, b: GraphNode, options?: RoadOptions) => [
+  road(id, a, b, options),
+  road(id + 1, b, a, options),
+];
+
 /** west <-> middle <-> east, plus the one-way road out of `exitOnly`. */
 export function lineGraph(): GraphData {
   const { west, middle, east, exitOnly } = NODES;
   return {
     nodes: [west, middle, east, exitOnly],
     edges: [
-      road(1, west, middle),
-      road(2, middle, west),
-      road(3, middle, east),
-      road(4, east, middle),
-      road(5, exitOnly, west),
+      ...twoWay(1, west, middle),
+      ...twoWay(3, middle, east),
+      road(5, exitOnly, west, { oneWay: true }),
     ],
   };
 }
 
-export interface MemoryRouteRepository extends RouteRepository {
-  saved: NewRoute[];
-}
+/** Two ways across central Karachi, between `a` and `b`. */
+export const CITY = {
+  a: { id: 1, lat: 24.8556, lng: 67.0126 },
+  /** On the main road, at the busiest point of the city centre. */
+  centre: { id: 2, lat: 24.8556, lng: 67.0226 },
+  b: { id: 3, lat: 24.8556, lng: 67.0326 },
+  /** On the back street, north of the centre. */
+  north: { id: 4, lat: 24.8616, lng: 67.0226 },
+} as const satisfies Record<string, GraphNode>;
 
-export function memoryRouteRepository(): MemoryRouteRepository {
-  const saved: NewRoute[] = [];
-  const runsOf = (queryId: number): StoredRun[] => saved[queryId - 1]?.runs ?? [];
+/**
+ * A fast main road through the centre (edges 1-4), and a back street (edges 5-8)
+ * that is about 20% longer and slower. When empty, the main road wins; when the
+ * centre is congested, the back street does.
+ */
+export function cityGraph(): GraphData {
+  const { a, centre, b, north } = CITY;
+  const main = { roadType: 'primary', speedLimitKmh: 60, name: 'Main Road' } as const;
+  const back = { roadType: 'residential', speedLimitKmh: 40, name: 'Back Street' } as const;
   return {
-    saved,
-    save: (route) => Promise.resolve(saved.push(route)),
-    listAlgorithms: (queryId) => Promise.resolve(runsOf(queryId).map((run) => run.algorithm)),
-    getExploredOrder: (queryId: number, algorithm: Algorithm) =>
-      Promise.resolve(runsOf(queryId).find((run) => run.algorithm === algorithm)?.exploredOrder),
+    nodes: [a, centre, b, north],
+    edges: [
+      ...twoWay(1, a, centre, main),
+      ...twoWay(3, centre, b, main),
+      ...twoWay(5, a, north, back),
+      ...twoWay(7, north, b, back),
+    ],
   };
 }

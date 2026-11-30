@@ -1,10 +1,8 @@
 import { apiErrorSchema, graphBoundsResponseSchema, healthResponseSchema } from '@trf/shared';
-import { pino } from 'pino';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp, type AppDependencies } from './app';
-import { GraphStore } from './graph/graph-store';
-import { lineGraph, memoryRouteRepository } from './testing/fixtures';
+import type { AppDependencies } from './app';
+import { createTestApp } from './testing/test-app';
 
 const bounds = {
   nodeCount: 2,
@@ -13,16 +11,7 @@ const bounds = {
 };
 
 const build = (overrides: Partial<AppDependencies> = {}) =>
-  createApp({
-    logger: pino({ level: 'silent' }),
-    corsOrigins: ['http://localhost:3000'],
-    pingDatabase: () => Promise.resolve(),
-    getGraphBounds: () => Promise.resolve(bounds),
-    graphStore: new GraphStore(() => Promise.resolve(lineGraph())),
-    routeRepository: memoryRouteRepository(),
-    dfsMaxExpansions: 1000,
-    ...overrides,
-  });
+  createTestApp({ overrides: { getGraphBounds: () => Promise.resolve(bounds), ...overrides } }).app;
 
 describe('GET /api/v1/health', () => {
   it('returns 200 when the database answers', async () => {

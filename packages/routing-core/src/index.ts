@@ -1,4 +1,5 @@
 export * from './binary-heap';
+export * from './congestion';
 export * from './cost';
 export * from './geo';
 export * from './graph';

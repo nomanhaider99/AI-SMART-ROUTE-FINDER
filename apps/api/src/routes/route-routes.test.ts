@@ -7,33 +7,25 @@ import {
   snappedPointSchema,
   traceResponseSchema,
 } from '@trf/shared';
-import { pino } from 'pino';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../app';
-import { GraphStore, type GraphData } from '../graph/graph-store';
-import {
-  lineGraph,
-  memoryRouteRepository,
-  NODES,
-  type MemoryRouteRepository,
-} from '../testing/fixtures';
+import type { GraphData } from '../graph/graph-store';
+import type { MemoryRouteRepository } from '../testing/fakes';
+import { lineGraph, NODES } from '../testing/fixtures';
+import { createTestApp, karachi } from '../testing/test-app';
 
 let repository: MemoryRouteRepository;
 
-const build = (load: () => Promise<GraphData> = () => Promise.resolve(lineGraph())) =>
-  createApp({
-    logger: pino({ level: 'silent' }),
-    corsOrigins: ['http://localhost:3000'],
-    pingDatabase: () => Promise.resolve(),
-    getGraphBounds: () => Promise.resolve({ nodeCount: 0, edgeCount: 0, bounds: null }),
-    graphStore: new GraphStore(load),
-    routeRepository: repository,
-    dfsMaxExpansions: 1000,
-  });
+// At 03:00 the simulated roads are free apart from rare surges, so a departure
+// without a time uses (near) free-flow speeds.
+const build = (load: () => Promise<GraphData> = () => Promise.resolve(lineGraph())) => {
+  const testApp = createTestApp({ graph: load, start: karachi('01T03:00') });
+  repository = testApp.routes;
+  return testApp.app;
+};
 
 beforeEach(() => {
-  repository = memoryRouteRepository();
+  build();
 });
 
 const point = ({ lat, lng }: { lat: number; lng: number }) => ({ lat, lng });
@@ -87,15 +79,15 @@ describe('POST /api/v1/route', () => {
   it('returns the path, cost, distance, ETA and statistics', async () => {
     const response = await request(build())
       .post('/api/v1/route')
-      .send({ ...westToEast, algorithm: 'astar', departureTime: '2026-12-01T08:30:00+05:00' });
+      .send({ ...westToEast, algorithm: 'astar', departureTime: '2026-12-02T03:00:00+05:00' });
 
     expect(response.status).toBe(200);
     const body = routeResponseSchema.parse(response.body);
     expect(body).toMatchObject({
       queryId: 1,
       mode: 'fastest',
-      departureTime: '2026-12-01T03:30:00.000Z',
-      trafficApplied: false,
+      departureTime: '2026-12-01T22:00:00.000Z',
+      trafficSource: 'forecast',
       start: { nodeId: 1 },
       end: { nodeId: 3 },
     });
@@ -212,8 +204,9 @@ describe('POST /api/v1/route', () => {
   });
 
   it('answers 500 without details when saving fails', async () => {
+    const app = build();
     repository.save = () => Promise.reject(new Error('constraint secret_detail'));
-    const response = await request(build())
+    const response = await request(app)
       .post('/api/v1/route')
       .send({ ...westToEast, algorithm: 'bfs' });
     expect(response.status).toBe(500);

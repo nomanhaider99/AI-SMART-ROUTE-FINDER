@@ -1,18 +1,12 @@
 import { z } from 'zod';
+import { geometrySchema, idParamsSchema, queryNumber, timestampSchema } from './common';
 import { ALGORITHMS, ROUTE_MODES, STOP_REASONS } from './domain';
-
-/** Largest value of a Postgres `integer` primary key. */
-const MAX_ID = 2_147_483_647;
 
 export const latLngSchema = z.strictObject({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
 });
 export type LatLngInput = z.infer<typeof latLngSchema>;
-
-/** A decimal number from a query string. (Plain coercion would read "" as 0.) */
-const queryNumber = (min: number, max: number) =>
-  z.string().trim().min(1).transform(Number).pipe(z.number().min(min).max(max));
 
 export const nearestNodeQuerySchema = z.object({
   lat: queryNumber(-90, 90),
@@ -33,7 +27,7 @@ const routeQueryShape = {
   end: latLngSchema,
   mode: z.enum(ROUTE_MODES).default('fastest'),
   /** ISO 8601 with an offset, e.g. 2026-12-01T08:30:00+05:00. Defaults to now. */
-  departureTime: z.iso.datetime({ offset: true }).optional(),
+  departureTime: timestampSchema.optional(),
 };
 
 export const routeRequestSchema = z.strictObject({
@@ -45,13 +39,7 @@ export type RouteRequest = z.infer<typeof routeRequestSchema>;
 export const compareRequestSchema = z.strictObject(routeQueryShape);
 export type CompareRequest = z.infer<typeof compareRequestSchema>;
 
-export const traceParamsSchema = z.object({
-  id: z
-    .string()
-    .regex(/^[1-9]\d*$/, 'must be a positive integer')
-    .transform(Number)
-    .pipe(z.number().max(MAX_ID)),
-});
+export const traceParamsSchema = idParamsSchema;
 
 export const traceQuerySchema = z.object({
   /** May be omitted when the query ran only one algorithm. */
@@ -75,7 +63,7 @@ export const routeResultSchema = z.object({
   path: z.array(z.number().int()),
   pathEdgeIds: z.array(z.number().int()),
   /** The route polyline as [lat, lng] pairs. */
-  geometry: z.array(z.tuple([z.number(), z.number()])),
+  geometry: geometrySchema,
 });
 export type RouteResult = z.infer<typeof routeResultSchema>;
 
@@ -83,8 +71,8 @@ const routeContextShape = {
   queryId: z.number().int(),
   mode: z.enum(ROUTE_MODES),
   departureTime: z.iso.datetime(),
-  /** False until Phase 3: costs currently use free-flow speeds. */
-  trafficApplied: z.boolean(),
+  /** `live` for departures close to now, otherwise a forecast for that time. */
+  trafficSource: z.enum(['live', 'forecast']),
   start: snappedPointSchema,
   end: snappedPointSchema,
 };

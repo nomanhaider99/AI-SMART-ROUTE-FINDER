@@ -3,8 +3,8 @@
 Finds routes on a real Karachi road network with classic AI search algorithms and simulated
 traffic. [`PLAN.md`](PLAN.md) is the full specification and tracks progress.
 
-**Status:** Phases 1 (road data) and 2 (search algorithms and route API) are complete.
-Traffic is not applied yet (Phase 3), and there is no map UI yet (Phase 4).
+**Status:** Phases 1 to 3 are complete: road data, search algorithms, simulated traffic,
+accounts and road incidents. There is no map UI yet (Phase 4).
 
 ## Local setup
 
@@ -30,8 +30,11 @@ Run these from the repository root.
    cp .env.example .env        # PowerShell: Copy-Item .env.example .env
    ```
 
-   Then set `ADMIN_PASSWORD` in `.env` to your own password (at least 12 characters).
-   The seed step refuses to run without it.
+   Then set two values in `.env`:
+
+   - `ADMIN_PASSWORD`: your own password (at least 12 characters), used by the seed step.
+   - `JWT_SECRET`: at least 32 random characters, required by the API. Generate one with
+     `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`.
 
 3. **Start Postgres**
 
@@ -97,33 +100,40 @@ edits will change the numbers slightly.
 
 ## Commands
 
-| Command                           | What it does                                                   |
-| --------------------------------- | -------------------------------------------------------------- |
-| `npm run dev`                     | API and web app with reload                                    |
-| `npm run db:migrate`              | Apply database migrations                                      |
-| `npm run db:generate`             | Generate a migration after editing `apps/api/src/db/schema.ts` |
-| `npm run import:osm`              | Import the road network (replaces the stored graph)            |
-| `npm run import:osm -- --refresh` | Download fresh road data first                                 |
-| `npm run import:osm -- --force`   | Allow deleting incidents and query history during a re-import  |
-| `npm run seed`                    | Upsert traffic profiles; create the admin if missing           |
-| `npm test`                        | Run all tests (no database needed)                             |
-| `npm run test:coverage`           | Tests plus `routing-core` coverage (fails below 90%)           |
-| `npm run lint`                    | ESLint and Prettier check                                      |
-| `npm run format`                  | Apply Prettier                                                 |
-| `npm run typecheck`               | Type-check every workspace                                     |
+| Command                           | What it does                                                          |
+| --------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                     | API and web app with reload                                           |
+| `npm run db:migrate`              | Apply database migrations                                             |
+| `npm run db:generate`             | Generate a migration after editing `apps/api/src/db/schema.ts`        |
+| `npm run import:osm`              | Import the road network (replaces the stored graph)                   |
+| `npm run import:osm -- --refresh` | Download fresh road data first                                        |
+| `npm run import:osm -- --force`   | Allow deleting incidents and query history during a re-import         |
+| `npm run seed`                    | Upsert traffic profiles; create the admin if missing                  |
+| `npm test`                        | Run all tests (no database needed)                                    |
+| `npm run test:coverage`           | Tests plus `routing-core` coverage (fails below 90%)                  |
+| `npm run test:integration`        | Tests the SQL against Postgres, in a separate `traffic_test` database |
+| `npm run lint`                    | ESLint and Prettier check                                             |
+| `npm run format`                  | Apply Prettier                                                        |
+| `npm run typecheck`               | Type-check every workspace                                            |
 
 ## API
 
-All paths start with `/api/v1`.
+All paths start with `/api/v1`. "Login" means a session cookie is required.
 
-| Method | Path                          | Purpose                                                   |
-| ------ | ----------------------------- | --------------------------------------------------------- |
-| GET    | `/health`                     | Liveness and database check (503 if the database is down) |
-| GET    | `/graph/bounds`               | Node and edge counts, bounding box                        |
-| GET    | `/graph/nearest?lat=&lng=`    | Snap a point to the nearest node                          |
-| POST   | `/route`                      | Run one algorithm                                         |
-| POST   | `/route/compare`              | Run all five algorithms on the same query                 |
-| GET    | `/route/:id/trace?algorithm=` | Explored nodes of a saved run, in order, with coordinates |
+| Method | Path                                            | Access                                      | Purpose                                                   |
+| ------ | ----------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| GET    | `/health`                                       | public                                      | Liveness and database check (503 if the database is down) |
+| GET    | `/graph/bounds`                                 | public                                      | Node and edge counts, bounding box                        |
+| GET    | `/graph/nearest?lat=&lng=`                      | public                                      | Snap a point to the nearest node                          |
+| POST   | `/route`                                        | public                                      | Run one algorithm                                         |
+| POST   | `/route/compare`                                | public                                      | Run all five algorithms on the same query                 |
+| GET    | `/route/:id/trace?algorithm=`                   | owner, admin; public for anonymous searches | Explored nodes of a saved run                             |
+| GET    | `/traffic?bbox=&time=&limit=`                   | public                                      | Congestion and incidents on roads in view                 |
+| POST   | `/auth/register`, `/auth/login`, `/auth/logout` | public                                      | Accounts and sessions                                     |
+| GET    | `/auth/me`                                      | login                                       | The signed-in user                                        |
+| GET    | `/incidents`, `/incidents/:id`                  | public                                      | Current incidents (the reporter is never shown)           |
+| POST   | `/incidents`                                    | login                                       | Report a closure, accident or roadwork                    |
+| DELETE | `/incidents/:id`                                | reporter or admin                           | Resolve an incident                                       |
 
 Errors use the shape `{ "error": { "code": "...", "message": "..." } }`. Request and
 response schemas are in `packages/shared/src`.
@@ -137,9 +147,9 @@ response schemas are in `packages/shared/src`.
 | `mode`          | `fastest` (default) or `shortest`                                           |
 | `departureTime` | Optional ISO 8601 time **with an offset**; defaults to now                  |
 
-`cost` is in seconds (`fastest`) or metres (`shortest`). `durationS` is the travel time in
-both modes. Until Phase 3, `trafficApplied` is `false`: times use free-flow speeds, and
-`departureTime` only affects the ETA.
+`cost` is in seconds (`fastest`) or metres (`shortest`). `durationS` is the travel time with
+traffic in both modes. `trafficSource` is `live` for a departure within 15 minutes of now,
+otherwise `forecast`. Signed-in searches are saved against your account.
 
 ```sh
 curl -X POST http://localhost:4000/api/v1/route/compare \
@@ -158,6 +168,69 @@ Invoke-RestMethod "http://localhost:4000/api/v1/route/$($r.queryId)/trace?algori
 
 The API loads the road graph into memory at startup. **Restart it after
 `npm run import:osm`**, because an import assigns new node and edge ids.
+
+## Traffic
+
+For each road and departure time the simulator estimates a slowdown:
+
+```
+slowdown = 1 + (hourly profile - 1) x hotspot x jitter + occasional surge
+```
+
+- **Profile:** by road type and Karachi hour (`traffic_profiles`, peaks at 08:00 and 18:00).
+- **Hotspot:** up to 1.6 for motorway, trunk, primary and secondary roads near Saddar,
+  fading out at 5 km.
+- **Jitter and surge:** ±20%, plus an extra delay on about 2% of roads. Both are derived from
+  `TRAFFIC_SEED`, the road and the 15-minute slot, so results are repeatable.
+
+The slowdown is rounded to the nearest level: free 1.0, light 1.3, moderate 1.8, heavy 2.6,
+standstill 4.0. At peak hours every road is at least `light`, because even the smallest
+streets reach the 1.15 rounding point.
+
+- Departures within 15 minutes of now use **live** traffic: recomputed every
+  `TRAFFIC_TICK_MINUTES` (default 5), kept in memory and saved to `edge_traffic`. If the job
+  has not run for two intervals (for example, a sleeping server), it is recomputed on demand.
+- Other departures use a **forecast** for that time.
+- Traffic is fixed at the departure time for the whole trip.
+
+A real traffic feed can replace the simulator by implementing `TrafficProvider`
+(`apps/api/src/traffic/provider.ts`).
+
+`GET /traffic` takes `bbox=west,south,east,north` (the order Leaflet uses; note that
+`OSM_BBOX` is south first). It returns major roads first, 1,500 by default and at most 3,000,
+and sets `truncated` when some were left out.
+
+## Incidents
+
+```json
+{
+  "edgeId": 17883,
+  "type": "closure",
+  "bothDirections": true,
+  "endsAt": "2026-12-01T18:00:00+05:00"
+}
+```
+
+- A `closure` removes the road from searches. An `accident` (x2) or `roadwork` (x1.5) slows
+  it. Several slowdowns on one road do not stack, and a closure overrides them.
+- An incident applies to departures from `startsAt` (default: now) until `endsAt` (default:
+  two hours later; at most 7 days after the start, which is at most 30 days ahead).
+- `bothDirections` (default `true`) also covers the opposite direction of a two-way road. It
+  does not reach the other carriageway of a divided road, which is a separate one-way road.
+- Find `edgeId` values with `GET /traffic`. Edge ids change when roads are re-imported.
+
+## Accounts and sessions
+
+- Passwords need at least 10 characters and are stored as argon2id hashes. Registration
+  always creates a normal user; the admin comes from `npm run seed`.
+- The session is a signed token in an `httpOnly`, `Secure`, `SameSite=Lax` cookie that lasts
+  24 hours. The user and role are read from the database on every request.
+- Logging out clears the cookie. A copied token stays valid until it expires.
+- Browsers send `Secure` cookies to `http://localhost` (not all do; Safari may not).
+  PowerShell's `Invoke-RestMethod` does not send them over plain HTTP: for scripted local
+  testing only, set `COOKIE_SECURE=false`. Production refuses that setting.
+- The web app must reach the API from the same site, for example through a Next.js rewrite.
+- **No rate limiting yet** (Phase 5). Do not expose the API publicly before then.
 
 ## Search algorithms
 
@@ -180,22 +253,34 @@ the size of the default map).
 
 ### Measurements on the default map (2026-11-30)
 
-200 random node pairs per mode, free-flow speeds:
+150 random node pairs per case, with traffic plus 300 random incidents. A* cost matched UCS in
+every pair, and A* never expanded more nodes than UCS.
 
-|                                       | Fastest | Shortest |
-| ------------------------------------- | ------- | -------- |
-| A* cost differs from UCS cost         | 0 pairs | 0 pairs  |
-| Total A* expansions as a share of UCS | 56%     | 26%      |
-| Median Greedy cost / optimal cost     | 1.73    | 1.29     |
-| Most nodes expanded by one compare    | 246,922 | 204,953  |
-| Slowest compare (search time only)    | 331 ms  | 432 ms   |
+| Departure | Mode     | Total A* expansions as a share of UCS |
+| --------- | -------- | ------------------------------------- |
+| 03:00     | fastest  | 58%                                   |
+| 08:30     | fastest  | 81%                                   |
+| 03:00     | shortest | 26%                                   |
+| 08:30     | shortest | 24%                                   |
 
-A* gains less in fastest mode because its heuristic assumes the whole way can be driven at
-the network's top speed (100 km/h), while most roads are much slower.
+A* gains less in fastest mode because its heuristic assumes the whole way can be driven freely
+at the network's top speed (100 km/h). Rush-hour traffic widens that gap.
+
+One route from Clifton to Gulshan (`24.8138,67.0300` to `24.9180,67.0971`):
+
+| Departure | Travel time | Distance |
+| --------- | ----------- | -------- |
+| 03:00     | 18.9 min    | 16.80 km |
+| 08:30     | 46.3 min    | 18.17 km |
+
+Only 51 of the 149 road segments in the night route are also in the rush-hour route.
 
 Searches run on the main thread, so a comparison delays other requests while it runs. Stored
-traces are the largest data: one cross-city comparison used about 640 kB in
-`algorithm_runs` (after Postgres compression). Retention limits are not implemented yet.
+traces are the largest data (about 640 kB for one cross-city comparison before traffic was
+added). Retention limits are not implemented yet.
+
+Saving live traffic takes about 1 to 2 seconds when few levels change, and about 15 seconds
+when nearly all roads change at once. It does not delay routing, which reads from memory.
 
 ## Layout
 
@@ -238,6 +323,9 @@ under the ODbL.
 
 ## Troubleshooting
 
+- **`JWT_SECRET: required`:** add it to `.env` (see step 2), then run `npm run db:migrate`
+  if you are updating an existing setup.
+- **`No traffic profiles found`:** run `npm run seed`.
 - **Port 5433 is in use:** change `POSTGRES_PORT` and the port in `DATABASE_URL` in `.env`.
 - **`password authentication failed`:** check that `DATABASE_URL` points to this project's
   database and not another Postgres on your machine. Changing `POSTGRES_PASSWORD` has no

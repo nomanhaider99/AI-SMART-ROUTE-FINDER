@@ -1,6 +1,15 @@
 import { sql } from 'drizzle-orm';
+import cron from 'node-cron';
 import { pino } from 'pino';
 import { createApp } from './app';
+import { createTokenService } from './auth/tokens';
+import { createUserRepository } from './auth/user-repository';
+import { createIncidentRepository } from './incidents/incident-repository';
+import { IncidentService } from './incidents/incident-service';
+import { createSimulatedTrafficProvider } from './traffic/simulated-provider';
+import { createTrafficJob } from './traffic/traffic-job';
+import { createLiveTrafficStore, loadTrafficProfiles } from './traffic/traffic-repository';
+import { TrafficService } from './traffic/traffic-service';
 import { apiEnvSchema } from './config/api-env';
 import { loadEnv } from './config/load-env';
 import { createDatabase } from './db/client';
@@ -32,6 +41,25 @@ const graphStore = new GraphStore(() => loadGraphData(database.db), {
   },
 });
 
+const incidentService = new IncidentService(createIncidentRepository(database.db));
+
+const trafficService = new TrafficService({
+  provider: createSimulatedTrafficProvider({
+    loadProfiles: () => loadTrafficProfiles(database.db),
+    seed: env.TRAFFIC_SEED,
+  }),
+  store: createLiveTrafficStore(database.db),
+  staleAfterMs: 2 * env.TRAFFIC_TICK_MINUTES * 60_000,
+  onStoreError: (error) => {
+    logger.error(
+      { reason: error instanceof Error ? error.message : error },
+      'Could not read or save live traffic',
+    );
+  },
+});
+
+const runTrafficJob = createTrafficJob({ graphStore, trafficService, incidentService, logger });
+
 const app = createApp({
   logger,
   corsOrigins: env.CORS_ORIGIN,
@@ -42,6 +70,13 @@ const app = createApp({
   graphStore,
   routeRepository: createRouteRepository(database.db),
   dfsMaxExpansions: env.DFS_MAX_EXPANSIONS,
+  trafficService,
+  incidentService,
+  auth: {
+    users: createUserRepository(database.db),
+    tokens: createTokenService(env.JWT_SECRET),
+    cookieSecure: env.COOKIE_SECURE,
+  },
 });
 
 const port = env.PORT ?? env.API_PORT;
@@ -51,15 +86,18 @@ const server = app.listen(port, (error) => {
     process.exit(1);
   }
   logger.info(`API listening on http://localhost:${port}/api/v1`);
-  // Warm the cache now; if this fails, the first routing request tries again.
-  graphStore.get().catch((error: unknown) => {
-    logger.warn({ reason: error instanceof Error ? error.message : error }, 'Graph not ready');
-  });
+  // Warm the caches now; if this fails, the next job run or request tries again.
+  void runTrafficJob();
+});
+
+const trafficSchedule = cron.schedule(`*/${env.TRAFFIC_TICK_MINUTES} * * * *`, runTrafficJob, {
+  noOverlap: true,
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     logger.info(`${signal} received, shutting down`);
+    void trafficSchedule.stop();
     server.close(() => {
       void database.close().then(() => process.exit(0));
     });

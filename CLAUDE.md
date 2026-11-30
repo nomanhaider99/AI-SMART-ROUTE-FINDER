@@ -72,6 +72,7 @@ Run from the repo root. Setup steps are in README.md.
 | Run API and web (dev) | `npm run dev` |
 | Test | `npm test` |
 | Coverage (routing-core, fails below 90%) | `npm run test:coverage` |
+| Database integration tests (needs Postgres) | `npm run test:integration` |
 | Lint | `npm run lint` (fix formatting: `npm run format`) |
 | Typecheck | `npm run typecheck` |
 | Build web | `npm run build -w @trf/web` (not yet verified; API build comes in Phase 5) |
@@ -79,6 +80,8 @@ Run from the repo root. Setup steps are in README.md.
 TypeScript is pinned to 6.0.x because `typescript-eslint` does not support newer versions yet.
 
 Where the section 1A pieces live (`packages/routing-core/src/`): cost in `cost.ts`, heuristic in `heuristic.ts`, goal test in `search/engine.ts`, edge-length check in `graph.ts`.
+
+Congestion level multipliers are in `routing-core/src/congestion.ts`. Traffic and incidents are layered per query (`apps/api/src/routing/live-conditions.ts`); never write them into the cached graph.
 
 Restart the API after `npm run import:osm`: it caches the graph, and an import changes ids.
 
