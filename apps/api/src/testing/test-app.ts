@@ -17,6 +17,7 @@ import { TrafficService } from '../traffic/traffic-service';
 import {
   memoryIncidentRepository,
   memoryRouteRepository,
+  memorySavedRouteRepository,
   memoryTrafficStore,
   memoryUserRepository,
 } from './fakes';
@@ -56,6 +57,7 @@ export function createTestApp({
   const routes = memoryRouteRepository();
   const incidents = memoryIncidentRepository();
   const trafficStore = memoryTrafficStore();
+  const savedRoutes = memorySavedRouteRepository();
   const tokens = createTokenService(TEST_SECRET);
   const incidentService = new IncidentService(incidents, now);
   const trafficService = new TrafficService({
@@ -78,6 +80,8 @@ export function createTestApp({
     dfsMaxExpansions: 1000,
     trafficService,
     incidentService,
+    savedRoutes,
+    geocoder: undefined,
     auth: { users, tokens, cookieSecure: true },
     now,
     ...overrides,
@@ -110,6 +114,7 @@ export function createTestApp({
     incidents,
     incidentService,
     trafficStore,
+    savedRoutes,
     tokens,
     signUp,
     cookieFrom,

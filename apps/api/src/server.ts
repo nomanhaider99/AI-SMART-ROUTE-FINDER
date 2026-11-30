@@ -8,6 +8,8 @@ import { createIncidentRepository } from './incidents/incident-repository';
 import { IncidentService } from './incidents/incident-service';
 import { createSimulatedTrafficProvider } from './traffic/simulated-provider';
 import { createTrafficJob } from './traffic/traffic-job';
+import { createSavedRouteRepository } from './saved/saved-route-repository';
+import { createNominatimGeocoder } from './search/geocoder';
 import { createLiveTrafficStore, loadTrafficProfiles } from './traffic/traffic-repository';
 import { TrafficService } from './traffic/traffic-service';
 import { apiEnvSchema } from './config/api-env';
@@ -72,6 +74,10 @@ const app = createApp({
   dfsMaxExpansions: env.DFS_MAX_EXPANSIONS,
   trafficService,
   incidentService,
+  savedRoutes: createSavedRouteRepository(database.db),
+  geocoder: env.GEOCODER_ENABLED
+    ? createNominatimGeocoder({ url: env.GEOCODER_URL, userAgent: env.GEOCODER_USER_AGENT })
+    : undefined,
   auth: {
     users: createUserRepository(database.db),
     tokens: createTokenService(env.JWT_SECRET),

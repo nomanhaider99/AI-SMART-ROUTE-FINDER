@@ -15,6 +15,7 @@ import { databaseEnvSchema, loadEnv } from '../config/load-env';
 import { loadGraphData } from '../graph/graph-repository';
 import { createIncidentRepository } from '../incidents/incident-repository';
 import { createRouteRepository } from '../routing/route-repository';
+import { createSavedRouteRepository } from '../saved/saved-route-repository';
 import { createLiveTrafficStore, loadTrafficProfiles } from '../traffic/traffic-repository';
 import { createDatabase, type DatabaseHandle } from './client';
 import { edgeTraffic, trafficProfiles } from './schema';
@@ -280,5 +281,93 @@ describe('route history', () => {
     await expect(repository.save({ ...query, runs: [first, first] })).rejects.toThrow();
     const count = await handle.pool.query('select count(*)::int as n from route_queries');
     expect(count.rows[0]).toEqual({ n: 1 });
+  });
+});
+
+describe('saved routes', () => {
+  it('creates, lists newest first, counts, and only lets the owner delete', async () => {
+    const repository = createSavedRouteRepository(handle.db);
+    const { id: owner } = await user();
+    const { id: other } = await user('b@example.com');
+    const route = {
+      name: 'Commute',
+      start: { lat: 24.81, lng: 67.03 },
+      end: { lat: 24.92, lng: 67.1 },
+      preferredAlgorithm: 'astar',
+      mode: 'shortest',
+    } as const;
+    const first = await repository.create(owner, route);
+    const second = await repository.create(owner, { ...route, name: 'Return' });
+    expect(first).toEqual({ ...route, id: first.id });
+    await expect(repository.list(owner)).resolves.toEqual([second, first]);
+    await expect(repository.count(owner)).resolves.toBe(2);
+    await expect(repository.list(other)).resolves.toEqual([]);
+    await expect(repository.remove(other, first.id)).resolves.toBe(false);
+    await expect(repository.remove(owner, first.id)).resolves.toBe(true);
+    await expect(repository.count(owner)).resolves.toBe(1);
+  });
+});
+
+describe('history query', () => {
+  it('returns the user’s queries with coordinates and run summaries, in pages', async () => {
+    const repository = createRouteRepository(handle.db);
+    const { id: userId } = await user();
+    const [start, , end] = (await loadGraphData(handle.db)).nodes;
+    if (!start || !end) throw new Error('missing nodes');
+    const save = (owner: number | null, mode: 'fastest' | 'shortest') =>
+      repository.save({
+        userId: owner,
+        startNode: start.id,
+        endNode: end.id,
+        algorithm: 'bfs',
+        mode,
+        departureTime: new Date('2026-12-02T03:00:00Z'),
+        runs: [
+          {
+            algorithm: 'bfs',
+            found: false,
+            stopReason: 'unreachable',
+            pathCost: null,
+            distanceM: null,
+            nodesExpanded: 1,
+            maxFrontier: 1,
+            runtimeMs: 0.1,
+            path: [],
+            pathEdgeIds: [],
+            exploredOrder: [start.id],
+          },
+        ],
+      });
+    const older = await save(userId, 'fastest');
+    await save(null, 'fastest');
+    const newer = await save(userId, 'shortest');
+
+    const page = await repository.history(userId, { limit: 1, offset: 0 });
+    expect(page.total).toBe(2);
+    expect(page.items).toEqual([
+      expect.objectContaining({
+        queryId: newer,
+        mode: 'shortest',
+        departureTime: '2026-12-02T03:00:00.000Z',
+        start: { lat: start.lat, lng: start.lng },
+        end: { lat: end.lat, lng: end.lng },
+        runs: [
+          {
+            algorithm: 'bfs',
+            found: false,
+            cost: null,
+            distanceM: null,
+            nodesExpanded: 1,
+            runtimeMs: 0.1,
+          },
+        ],
+      }),
+    ]);
+    const second = await repository.history(userId, { limit: 5, offset: 1 });
+    expect(second.items.map((item) => item.queryId)).toEqual([older]);
+    await expect(repository.history(999, { limit: 5, offset: 0 })).resolves.toEqual({
+      items: [],
+      total: 0,
+    });
   });
 });

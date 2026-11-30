@@ -17,6 +17,13 @@ const envShape = databaseEnvSchema.extend({
   TRAFFIC_TICK_MINUTES: z.coerce.number().int().min(1).max(30).default(5),
   /** Changes the simulated "random" traffic while keeping it repeatable. */
   TRAFFIC_SEED: z.coerce.number().int().default(1),
+  /** Landmark search through OpenStreetMap Nominatim. Streets are searched locally. */
+  GEOCODER_ENABLED: z.stringbool().default(true),
+  GEOCODER_URL: z
+    .url({ protocol: /^https?$/ })
+    .default('https://nominatim.openstreetmap.org/search'),
+  /** Nominatim requires a User-Agent that identifies the application. */
+  GEOCODER_USER_AGENT: z.string().min(5).default('road-route-finder-app/0.1'),
   CORS_ORIGIN: z
     .string()
     .default('http://localhost:3000')

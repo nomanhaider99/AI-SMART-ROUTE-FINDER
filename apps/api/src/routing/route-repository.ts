@@ -1,7 +1,8 @@
-import type { Algorithm, QueryAlgorithm, RouteMode, StopReason } from '@trf/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import type { Algorithm, HistoryItem, QueryAlgorithm, RouteMode, StopReason } from '@trf/shared';
+import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from '../db/client';
-import { algorithmRuns, routeQueries } from '../db/schema';
+import { algorithmRuns, nodes, routeQueries } from '../db/schema';
 
 export interface StoredRun {
   algorithm: Algorithm;
@@ -34,7 +35,14 @@ export interface StoredQuery {
   algorithms: Algorithm[];
 }
 
+export interface HistoryPage {
+  limit: number;
+  offset: number;
+}
+
 export interface RouteRepository {
+  /** One user's queries, newest first, with the total number they have. */
+  history(userId: number, page: HistoryPage): Promise<{ items: HistoryItem[]; total: number }>;
   /** Stores a query with all its runs, atomically. Returns the query id. */
   save(route: NewRoute): Promise<number>;
   findQuery(queryId: number): Promise<StoredQuery | undefined>;
@@ -55,6 +63,70 @@ export function createRouteRepository(db: Database): RouteRepository {
           .values(runs.map((run) => ({ ...run, queryId: inserted.id })));
         return inserted.id;
       }),
+
+    history: async (userId, { limit, offset }) => {
+      const startNode = alias(nodes, 'start_node');
+      const endNode = alias(nodes, 'end_node');
+      const mine = eq(routeQueries.userId, userId);
+      const [[counted], queries] = await Promise.all([
+        db.select({ total: count() }).from(routeQueries).where(mine),
+        db
+          .select({
+            queryId: routeQueries.id,
+            createdAt: routeQueries.createdAt,
+            departureTime: routeQueries.departureTime,
+            algorithm: routeQueries.algorithm,
+            mode: routeQueries.mode,
+            startLat: startNode.lat,
+            startLng: startNode.lng,
+            endLat: endNode.lat,
+            endLng: endNode.lng,
+          })
+          .from(routeQueries)
+          .innerJoin(startNode, eq(startNode.id, routeQueries.startNode))
+          .innerJoin(endNode, eq(endNode.id, routeQueries.endNode))
+          .where(mine)
+          .orderBy(desc(routeQueries.createdAt), desc(routeQueries.id))
+          .limit(limit)
+          .offset(offset),
+      ]);
+      // Summaries only: the paths and explored orders are large and stay in the database.
+      const runs =
+        queries.length === 0
+          ? []
+          : await db
+              .select({
+                queryId: algorithmRuns.queryId,
+                algorithm: algorithmRuns.algorithm,
+                found: algorithmRuns.found,
+                cost: algorithmRuns.pathCost,
+                distanceM: algorithmRuns.distanceM,
+                nodesExpanded: algorithmRuns.nodesExpanded,
+                runtimeMs: algorithmRuns.runtimeMs,
+              })
+              .from(algorithmRuns)
+              .where(
+                inArray(
+                  algorithmRuns.queryId,
+                  queries.map((query) => query.queryId),
+                ),
+              )
+              .orderBy(asc(algorithmRuns.id));
+
+      return {
+        total: counted?.total ?? 0,
+        items: queries.map(({ startLat, startLng, endLat, endLng, ...query }) => ({
+          ...query,
+          createdAt: query.createdAt.toISOString(),
+          departureTime: query.departureTime.toISOString(),
+          start: { lat: startLat, lng: startLng },
+          end: { lat: endLat, lng: endLng },
+          runs: runs
+            .filter((run) => run.queryId === query.queryId)
+            .map(({ queryId: _queryId, ...run }) => run),
+        })),
+      };
+    },
 
     findQuery: async (queryId) => {
       const rows = await db

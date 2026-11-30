@@ -1,8 +1,9 @@
 /** In-memory stand-ins for the database repositories. */
-import type { Algorithm } from '@trf/shared';
+import type { Algorithm, SavedRoute } from '@trf/shared';
 import type { User, UserRepository } from '../auth/user-repository';
 import type { Incident, IncidentRepository } from '../incidents/incident-repository';
 import type { NewRoute, RouteRepository, StoredRun } from '../routing/route-repository';
+import type { SavedRouteRepository } from '../saved/saved-route-repository';
 import type { LiveTraffic, LiveTrafficStore } from '../traffic/traffic-service';
 
 export interface MemoryRouteRepository extends RouteRepository {
@@ -15,6 +16,32 @@ export function memoryRouteRepository(): MemoryRouteRepository {
   return {
     saved,
     save: (route) => Promise.resolve(saved.push(route)),
+    history: (userId, { limit, offset }) => {
+      const mine = saved
+        .map((query, index) => ({ query, queryId: index + 1 }))
+        .filter(({ query }) => query.userId === userId)
+        .reverse();
+      return Promise.resolve({
+        total: mine.length,
+        items: mine.slice(offset, offset + limit).map(({ query, queryId }) => ({
+          queryId,
+          createdAt: query.departureTime.toISOString(),
+          departureTime: query.departureTime.toISOString(),
+          algorithm: query.algorithm,
+          mode: query.mode,
+          start: { lat: 0, lng: 0 },
+          end: { lat: 0, lng: 0 },
+          runs: query.runs.map((run) => ({
+            algorithm: run.algorithm,
+            found: run.found,
+            cost: run.pathCost,
+            distanceM: run.distanceM,
+            nodesExpanded: run.nodesExpanded,
+            runtimeMs: run.runtimeMs,
+          })),
+        })),
+      });
+    },
     findQuery: (queryId) => {
       const query = saved[queryId - 1];
       return Promise.resolve(
@@ -99,4 +126,34 @@ export function memoryTrafficStore(): MemoryTrafficStore {
     },
   };
   return store;
+}
+
+export interface MemorySavedRouteRepository extends SavedRouteRepository {
+  rows: (SavedRoute & { userId: number })[];
+}
+
+export function memorySavedRouteRepository(): MemorySavedRouteRepository {
+  const rows: MemorySavedRouteRepository['rows'] = [];
+  let nextId = 1;
+  return {
+    rows,
+    list: (userId) =>
+      Promise.resolve(
+        rows
+          .filter((row) => row.userId === userId)
+          .map(({ userId: _owner, ...route }) => route)
+          .reverse(),
+      ),
+    count: (userId) => Promise.resolve(rows.filter((row) => row.userId === userId).length),
+    create: (userId, route) => {
+      const saved = { ...route, id: nextId++ };
+      rows.push({ ...saved, userId });
+      return Promise.resolve(saved);
+    },
+    remove: (userId, id) => {
+      const index = rows.findIndex((row) => row.id === id && row.userId === userId);
+      if (index >= 0) rows.splice(index, 1);
+      return Promise.resolve(index >= 0);
+    },
+  };
 }
