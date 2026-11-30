@@ -71,11 +71,16 @@ Run from the repo root. Setup steps are in README.md.
 | Seed | `npm run seed` (needs `ADMIN_PASSWORD` in `.env`) |
 | Run API and web (dev) | `npm run dev` |
 | Test | `npm test` |
+| Coverage (routing-core, fails below 90%) | `npm run test:coverage` |
 | Lint | `npm run lint` (fix formatting: `npm run format`) |
 | Typecheck | `npm run typecheck` |
 | Build web | `npm run build -w @trf/web` (not yet verified; API build comes in Phase 5) |
 
 TypeScript is pinned to 6.0.x because `typescript-eslint` does not support newer versions yet.
+
+Where the section 1A pieces live (`packages/routing-core/src/`): cost in `cost.ts`, heuristic in `heuristic.ts`, goal test in `search/engine.ts`, edge-length check in `graph.ts`.
+
+Restart the API after `npm run import:osm`: it caches the graph, and an import changes ids.
 
 ## Coding conventions
 

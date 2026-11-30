@@ -1,18 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import type { GraphBoundsResponse, HealthResponse } from '@trf/shared';
+import type { HealthResponse } from '@trf/shared';
 import cors from 'cors';
 import express, { type Express, Router } from 'express';
 import helmet from 'helmet';
 import type { Logger } from 'pino';
 import { pinoHttp } from 'pino-http';
 import { errorHandler, notFoundHandler } from './http/errors';
+import { createGraphRouter, type GraphRouteDependencies } from './routes/graph-routes';
+import { createRouteRouter, type RouteDependencies } from './routes/route-routes';
 
 /** What the HTTP layer needs from the outside world; tests substitute fakes. */
-export interface AppDependencies {
+export interface AppDependencies extends GraphRouteDependencies, RouteDependencies {
   logger: Logger;
   corsOrigins: string[];
   pingDatabase: () => Promise<void>;
-  getGraphBounds: () => Promise<GraphBoundsResponse>;
 }
 
 const REQUEST_ID_PATTERN = /^[\w-]{1,64}$/;
@@ -56,9 +57,8 @@ export function createApp(deps: AppDependencies): Express {
     res.status(db === 'up' ? 200 : 503).json(response);
   });
 
-  api.get('/graph/bounds', async (_req, res) => {
-    res.json(await deps.getGraphBounds());
-  });
+  api.use('/graph', createGraphRouter(deps));
+  api.use('/route', createRouteRouter(deps));
 
   app.use('/api/v1', api);
   app.use(notFoundHandler);

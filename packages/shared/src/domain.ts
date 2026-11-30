@@ -31,6 +31,7 @@ export type Algorithm = (typeof ALGORITHMS)[number];
 
 /** What a route query asked for: one algorithm, or a comparison of all of them. */
 export const QUERY_ALGORITHMS = [...ALGORITHMS, 'compare'] as const;
+export type QueryAlgorithm = (typeof QUERY_ALGORITHMS)[number];
 
 export const ROUTE_MODES = ['fastest', 'shortest'] as const;
 export type RouteMode = (typeof ROUTE_MODES)[number];

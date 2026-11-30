@@ -2,6 +2,7 @@ import type { GraphBoundsResponse } from '@trf/shared';
 import { count, max, min } from 'drizzle-orm';
 import type { Database } from '../db/client';
 import { edges, nodes } from '../db/schema';
+import type { GraphData } from './graph-store';
 
 export async function getGraphBounds(db: Database): Promise<GraphBoundsResponse> {
   const [[nodeStats], [edgeStats]] = await Promise.all([
@@ -28,4 +29,24 @@ export async function getGraphBounds(db: Database): Promise<GraphBoundsResponse>
     edgeCount: edgeStats?.total ?? 0,
     bounds,
   };
+}
+
+/** Reads the whole road network as one consistent view, even during a re-import. */
+export function loadGraphData(db: Database): Promise<GraphData> {
+  return db.transaction(
+    async (tx) => ({
+      nodes: await tx.select({ id: nodes.id, lat: nodes.lat, lng: nodes.lng }).from(nodes),
+      edges: await tx
+        .select({
+          id: edges.id,
+          from: edges.fromNode,
+          to: edges.toNode,
+          lengthM: edges.lengthM,
+          speedLimitKmh: edges.speedLimitKmh,
+          geometry: edges.geometry,
+        })
+        .from(edges),
+    }),
+    { isolationLevel: 'repeatable read', accessMode: 'read only' },
+  );
 }

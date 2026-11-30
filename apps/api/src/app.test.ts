@@ -3,6 +3,8 @@ import { pino } from 'pino';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp, type AppDependencies } from './app';
+import { GraphStore } from './graph/graph-store';
+import { lineGraph, memoryRouteRepository } from './testing/fixtures';
 
 const bounds = {
   nodeCount: 2,
@@ -16,6 +18,9 @@ const build = (overrides: Partial<AppDependencies> = {}) =>
     corsOrigins: ['http://localhost:3000'],
     pingDatabase: () => Promise.resolve(),
     getGraphBounds: () => Promise.resolve(bounds),
+    graphStore: new GraphStore(() => Promise.resolve(lineGraph())),
+    routeRepository: memoryRouteRepository(),
+    dfsMaxExpansions: 1000,
     ...overrides,
   });
 

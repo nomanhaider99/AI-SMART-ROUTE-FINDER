@@ -300,7 +300,7 @@ Gotchas:
 
 ## 12. Progress checklist
 - [x] Phase 1: Foundation and road data
-- [ ] Phase 2: Routing core and route API
+- [x] Phase 2: Routing core and route API
 - [ ] Phase 3: Traffic engine and incidents
 - [ ] Phase 4: Frontend
 - [ ] Phase 5: Production hardening and delivery
