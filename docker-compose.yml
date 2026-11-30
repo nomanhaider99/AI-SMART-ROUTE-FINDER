@@ -1,0 +1,24 @@
+name: traffic-route-finder
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-trf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trf_local_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-traffic}
+    ports:
+      # Bound to localhost only: this is a development database.
+      - '127.0.0.1:${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # -h forces TCP, so the check does not pass during first-time initialisation.
+      test: ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

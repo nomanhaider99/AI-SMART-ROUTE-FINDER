@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+coverage
+data
+graphify-out
+apps/api/drizzle
+package-lock.json
+next-env.d.ts
+PLAN.md
+CLAUDE.md

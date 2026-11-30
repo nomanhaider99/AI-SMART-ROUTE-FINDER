@@ -1,0 +1,21 @@
+node_modules/
+.next/
+dist/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+*.log
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Cached Overpass responses
+data/
+
+# Optional dev aid, never shipped
+graphify-out/
+
+# Local tool settings
+.claude/settings.local.json

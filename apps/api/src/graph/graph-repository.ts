@@ -1,0 +1,31 @@
+import type { GraphBoundsResponse } from '@trf/shared';
+import { count, max, min } from 'drizzle-orm';
+import type { Database } from '../db/client';
+import { edges, nodes } from '../db/schema';
+
+export async function getGraphBounds(db: Database): Promise<GraphBoundsResponse> {
+  const [[nodeStats], [edgeStats]] = await Promise.all([
+    db
+      .select({
+        total: count(),
+        minLat: min(nodes.lat),
+        minLng: min(nodes.lng),
+        maxLat: max(nodes.lat),
+        maxLng: max(nodes.lng),
+      })
+      .from(nodes),
+    db.select({ total: count() }).from(edges),
+  ]);
+
+  const { minLat, minLng, maxLat, maxLng } = nodeStats ?? {};
+  const bounds =
+    minLat == null || minLng == null || maxLat == null || maxLng == null
+      ? null
+      : { minLat, minLng, maxLat, maxLng };
+
+  return {
+    nodeCount: nodeStats?.total ?? 0,
+    edgeCount: edgeStats?.total ?? 0,
+    bounds,
+  };
+}
