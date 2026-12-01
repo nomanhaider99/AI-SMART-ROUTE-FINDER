@@ -24,6 +24,17 @@ import { arrivalTime, runAlgorithm, snapPoint, type RunOptions } from '../routin
 
 export type CachedSearch = { result: RouteResult; run: StoredRun }[];
 
+/** Roughly how many numbers a cached search keeps in memory. */
+export const weighSearch = (searches: CachedSearch): number =>
+  searches.reduce(
+    (total, { result, run }) =>
+      total + run.exploredOrder.length + 2 * run.path.length + 3 * result.geometry.length,
+    0,
+  );
+
+/** About two comparisons across the whole city, or many shorter searches. */
+export const RESULT_CACHE_MAX_WEIGHT = 750_000;
+
 export interface RouteDependencies extends RunOptions, ConditionSources {
   resultCache: ResultCache<CachedSearch>;
   auth: AuthDependencies;

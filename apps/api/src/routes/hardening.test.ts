@@ -239,6 +239,25 @@ describe('ResultCache', () => {
     expect(cache.get('a')).toBeUndefined();
   });
 
+  it('stays within its total size, and skips values bigger than that', () => {
+    const cache = new ResultCache<string>({
+      ttlMs: 1000,
+      maxEntries: 10,
+      maxWeight: 10,
+      weigh: (value) => value.length,
+    });
+    cache.set('a', 'aaaa');
+    cache.set('b', 'bbbb');
+    cache.set('c', 'cccc');
+    expect(cache.get('a')).toBeUndefined();
+    expect(cache.weight).toBe(8);
+    cache.set('b', 'bb');
+    expect(cache.weight).toBe(6);
+    cache.set('huge', 'x'.repeat(11));
+    expect(cache.get('huge')).toBeUndefined();
+    expect(cache.get('c')).toBe('cccc');
+  });
+
   it('tells apart objects by identity, not content', () => {
     const cache = make({ value: 0 });
     const one = new Map();

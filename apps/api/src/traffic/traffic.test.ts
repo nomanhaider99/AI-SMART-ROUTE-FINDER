@@ -236,9 +236,9 @@ describe('TrafficService', () => {
     const first = await service.trafficAt(after(60), []);
     expect((await service.trafficAt(after(61), [])).congestion).toBe(first.congestion);
     expect(getCongestion).toHaveBeenCalledTimes(1);
-    for (let i = 1; i <= 8; i++) await service.trafficAt(after(60 + i * 15), []);
+    for (let i = 1; i <= 3; i++) await service.trafficAt(after(60 + i * 15), []);
     await service.trafficAt(after(60), []);
-    expect(getCongestion).toHaveBeenCalledTimes(10);
+    expect(getCongestion).toHaveBeenCalledTimes(5);
   });
 
   it('does not cache a failed forecast', async () => {

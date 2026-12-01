@@ -115,8 +115,11 @@ try {
       const text = lines.join('\n');
       const indexes = [
         ...new Set(
-          [...text.matchAll(/(?:Index(?: Only)? Scan(?: Backward)? using|Bitmap Index Scan on) (\w+)/g)]
-            .map((match) => match[1] ?? ''),
+          [
+            ...text.matchAll(
+              /(?:Index(?: Only)? Scan(?: Backward)? using|Bitmap Index Scan on) (\w+)/g,
+            ),
+          ].map((match) => match[1] ?? ''),
         ),
       ];
       const time = /Execution Time: ([\d.]+) ms/.exec(text)?.[1] ?? '?';

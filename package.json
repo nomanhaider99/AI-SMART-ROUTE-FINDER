@@ -30,7 +30,11 @@
     "build:web": "npm run build -w @trf/web",
     "start:api": "npm run start -w @trf/api",
     "start:web": "npm run start -w @trf/web",
-    "db:migrate:prod": "npm run db:migrate:prod -w @trf/api"
+    "db:migrate:prod": "npm run db:migrate:prod -w @trf/api",
+    "perf:explain": "npm run perf:explain -w @trf/scripts",
+    "perf:load": "npm run perf:load -w @trf/scripts --",
+    "experiment": "npm run experiment -w @trf/scripts",
+    "openapi": "npm run openapi -w @trf/scripts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

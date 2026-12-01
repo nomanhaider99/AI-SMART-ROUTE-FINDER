@@ -17,7 +17,8 @@ import type { CongestionMap, ForcedScenario, TrafficProvider, TrafficRoad } from
 import { jitterSlot } from './time';
 
 export const LIVE_WINDOW_MS = 15 * 60 * 1000;
-const FORECAST_CACHE_SIZE = 8;
+/** Each forecast covers every road (about 10 MB for the default map). */
+const FORECAST_CACHE_SIZE = 3;
 
 export interface ActiveScenario {
   name: ForcedScenario;

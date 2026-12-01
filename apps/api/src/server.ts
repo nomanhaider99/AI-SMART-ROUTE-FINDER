@@ -15,7 +15,7 @@ import { DEFAULT_RATE_LIMITS } from './http/rate-limit';
 import { instrumentPool } from './observability/db-tracing';
 import { resolveTraceExporter, startTracing } from './observability/tracing';
 import { ResultCache } from './routing/result-cache';
-import type { CachedSearch } from './routes/route-routes';
+import { RESULT_CACHE_MAX_WEIGHT, weighSearch, type CachedSearch } from './routes/route-routes';
 import { createLiveTrafficStore, loadTrafficProfiles } from './traffic/traffic-repository';
 import { TrafficService } from './traffic/traffic-service';
 import { apiEnvSchema } from './config/api-env';
@@ -105,6 +105,8 @@ const app = createApp({
   resultCache: new ResultCache<CachedSearch>({
     ttlMs: env.ROUTE_CACHE_TTL_SECONDS * 1000,
     maxEntries: 50,
+    maxWeight: RESULT_CACHE_MAX_WEIGHT,
+    weigh: weighSearch,
   }),
   adminRepository: createAdminRepository(database.db),
   rateLimits: env.RATE_LIMIT_ENABLED ? DEFAULT_RATE_LIMITS : false,

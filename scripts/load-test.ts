@@ -92,7 +92,7 @@ async function check(): Promise<void> {
 /** How long a trivial request waits while searches keep the main thread busy. */
 async function probeDuring(work: Promise<unknown>): Promise<number> {
   let finished = false;
-  void work.finally(() => {
+  void Promise.resolve(work).finally(() => {
     finished = true;
   });
   let worst = 0;

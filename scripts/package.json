@@ -6,7 +6,11 @@
   "scripts": {
     "import:osm": "tsx import-osm.ts",
     "seed": "tsx seed.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "perf:explain": "tsx explain.ts",
+    "perf:load": "tsx load-test.ts",
+    "experiment": "tsx experiment.ts",
+    "openapi": "tsx openapi.ts"
   },
   "dependencies": {
     "@trf/api": "^0.1.0",

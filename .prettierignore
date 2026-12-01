@@ -13,3 +13,5 @@ package-lock.json
 next-env.d.ts
 PLAN.md
 CLAUDE.md
+docs/openapi.json
+docs/experiments

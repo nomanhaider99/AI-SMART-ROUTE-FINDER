@@ -1,6 +1,8 @@
 import type { ApiError } from '@trf/shared';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 import { z, ZodError } from 'zod';
+// Declares req.log, also when this file is checked from another package.
+import type {} from 'pino-http';
 
 /** An expected failure whose message is safe to show to the client. */
 export class HttpError extends Error {
