@@ -1,8 +1,23 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 
-export const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+/**
+ * The folder holding the workspace's package.json. Found by walking up, because
+ * this code runs both from src/ and from the bundled dist/.
+ */
+function findRepoRoot(from: string): string {
+  for (let folder = from; ; folder = dirname(folder)) {
+    const manifest = join(folder, 'package.json');
+    if (existsSync(manifest) && readFileSync(manifest, 'utf8').includes('"workspaces"')) {
+      return folder + sep;
+    }
+    if (dirname(folder) === folder) throw new Error('Cannot find the repository root');
+  }
+}
+
+export const REPO_ROOT = findRepoRoot(dirname(fileURLToPath(import.meta.url)));
 
 /**
  * Reads the repo-root `.env` (if present; real environment variables win) and

@@ -1,6 +1,5 @@
-import { fileURLToPath } from 'node:url';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { databaseEnvSchema, loadEnv } from '../config/load-env';
+import { databaseEnvSchema, loadEnv, REPO_ROOT } from '../config/load-env';
 import { createDatabase, type DatabaseHandle } from './client';
 
 const CONNECT_ATTEMPTS = 15;
@@ -25,7 +24,7 @@ const handle = createDatabase(env.DATABASE_URL_DIRECT ?? env.DATABASE_URL);
 try {
   await waitForDatabase(handle);
   await migrate(handle.db, {
-    migrationsFolder: fileURLToPath(new URL('../../drizzle', import.meta.url)),
+    migrationsFolder: `${REPO_ROOT}apps/api/drizzle`,
   });
   console.log('Migrations applied.');
 } catch (error) {

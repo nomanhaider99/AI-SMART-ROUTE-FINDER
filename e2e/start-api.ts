@@ -47,6 +47,8 @@ Object.assign(process.env, {
   JWT_SECRET: 'end-to-end-tests-only-secret-0123456789',
   COOKIE_SECURE: 'true',
   GEOCODER_ENABLED: 'false',
+  RATE_LIMIT_ENABLED: 'false',
+  OTEL_TRACES_EXPORTER: 'none',
   TRAFFIC_TICK_MINUTES: '30',
 });
 await import('../apps/api/src/server');

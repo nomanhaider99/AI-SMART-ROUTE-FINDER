@@ -23,6 +23,7 @@ export function createTrafficRouter(deps: TrafficDependencies): Router {
     res.json({
       time: at.toISOString(),
       source: traffic.source,
+      scenario: traffic.scenario?.name ?? null,
       ...trafficInView(snapshot, bbox, traffic, incidentEffects(snapshot, incidents), limit),
     } satisfies TrafficResponse);
   });

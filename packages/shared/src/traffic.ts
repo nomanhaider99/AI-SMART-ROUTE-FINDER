@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { geometrySchema, queryNumber, timestampSchema } from './common';
-import { CONGESTION_LEVELS, ROAD_TYPES } from './domain';
+import { CONGESTION_LEVELS, ROAD_TYPES, TRAFFIC_SCENARIOS } from './domain';
 
 export const DEFAULT_TRAFFIC_LIMIT = 1500;
 export const MAX_TRAFFIC_LIMIT = 3000;
@@ -49,6 +49,8 @@ export type TrafficEdge = z.infer<typeof trafficEdgeSchema>;
 export const trafficResponseSchema = z.object({
   time: z.iso.datetime(),
   source: z.enum(['live', 'forecast']),
+  /** A scenario an admin has forced on live traffic. */
+  scenario: z.enum(TRAFFIC_SCENARIOS).nullable(),
   edges: z.array(trafficEdgeSchema),
   /** Roads in the box, including any left out by the limit. */
   total: z.number().int(),

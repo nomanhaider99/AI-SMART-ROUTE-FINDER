@@ -1,5 +1,6 @@
 /** In-memory stand-ins for the database repositories. */
 import type { Algorithm, SavedRoute } from '@trf/shared';
+import type { AdminRepository } from '../admin/admin-repository';
 import type { User, UserRepository } from '../auth/user-repository';
 import type { Incident, IncidentRepository } from '../incidents/incident-repository';
 import type { NewRoute, RouteRepository, StoredRun } from '../routing/route-repository';
@@ -15,7 +16,9 @@ export function memoryRouteRepository(): MemoryRouteRepository {
   const runsOf = (queryId: number): StoredRun[] => saved[queryId - 1]?.runs ?? [];
   return {
     saved,
-    save: (route) => Promise.resolve(saved.push(route)),
+    // Copied, as a database would, so later changes cannot reach the caller's objects.
+    save: (route) =>
+      Promise.resolve(saved.push({ ...route, runs: route.runs.map((run) => ({ ...run })) })),
     history: (userId, { limit, offset }) => {
       const mine = saved
         .map((query, index) => ({ query, queryId: index + 1 }))
@@ -47,6 +50,18 @@ export function memoryRouteRepository(): MemoryRouteRepository {
       return Promise.resolve(
         query && { userId: query.userId, algorithms: query.runs.map((run) => run.algorithm) },
       );
+    },
+    pruneTraces: (before) => {
+      let pruned = 0;
+      for (const query of saved) {
+        if (query.departureTime >= before) continue;
+        for (const run of query.runs) {
+          if (run.exploredOrder.length === 0) continue;
+          run.exploredOrder = [];
+          pruned++;
+        }
+      }
+      return Promise.resolve(pruned);
     },
     getExploredOrder: (queryId: number, algorithm: Algorithm) =>
       Promise.resolve(runsOf(queryId).find((run) => run.algorithm === algorithm)?.exploredOrder),
@@ -155,5 +170,36 @@ export function memorySavedRouteRepository(): MemorySavedRouteRepository {
       if (index >= 0) rows.splice(index, 1);
       return Promise.resolve(index >= 0);
     },
+  };
+}
+
+/** Statistics are computed by SQL (tested against Postgres); this fake is minimal. */
+export function memoryAdminRepository(
+  users: MemoryUserRepository,
+  incidents: MemoryIncidentRepository,
+): AdminRepository {
+  return {
+    stats: () =>
+      Promise.resolve({
+        totals: {
+          queries: 0,
+          queriesLast24h: 0,
+          comparisons: 0,
+          users: users.rows.length,
+          savedRoutes: 0,
+          openIncidents: incidents.rows.filter((row) => row.active).length,
+        },
+        algorithms: [],
+      }),
+    recentIncidents: (limit) =>
+      Promise.resolve(
+        incidents.rows
+          .toReversed()
+          .slice(0, limit)
+          .map((row) => ({
+            ...row,
+            reporterEmail: users.rows.find((user) => user.id === row.reportedBy)?.email ?? null,
+          })),
+      ),
   };
 }

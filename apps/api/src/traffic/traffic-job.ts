@@ -1,6 +1,7 @@
 import type { Logger } from 'pino';
 import type { GraphStore } from '../graph/graph-store';
 import type { IncidentService } from '../incidents/incident-service';
+import { withSpan } from '../observability/spans';
 import type { TrafficService } from './traffic-service';
 
 export interface TrafficJobDependencies {
@@ -8,6 +9,8 @@ export interface TrafficJobDependencies {
   trafficService: Pick<TrafficService, 'tick'>;
   incidentService: Pick<IncidentService, 'expire'>;
   logger: Logger;
+  /** Removes old search animation data; omitted to keep it forever. */
+  pruneTraces?: () => Promise<number>;
 }
 
 const reason = (error: unknown) => ({
@@ -20,7 +23,7 @@ const reason = (error: unknown) => ({
  * not stop the other step.
  */
 export function createTrafficJob(deps: TrafficJobDependencies): () => Promise<void> {
-  return async () => {
+  const run = async () => {
     try {
       const expired = await deps.incidentService.expire();
       if (expired > 0) deps.logger.info(`Expired ${expired} incident(s)`);
@@ -38,5 +41,12 @@ export function createTrafficJob(deps: TrafficJobDependencies): () => Promise<vo
     } catch (error) {
       deps.logger.error(reason(error), 'Traffic update failed');
     }
+    try {
+      const pruned = (await deps.pruneTraces?.()) ?? 0;
+      if (pruned > 0) deps.logger.info(`Removed ${pruned} old search trace(s)`);
+    } catch (error) {
+      deps.logger.error(reason(error), 'Could not remove old search traces');
+    }
   };
+  return () => withSpan('traffic.job', {}, run);
 }

@@ -8,6 +8,7 @@ import type { Algorithm, LatLngInput, RouteMode, RouteResult, SnappedPoint } fro
 import type { EdgeGeometry } from '../db/schema';
 import type { GraphSnapshot } from '../graph/graph-store';
 import { HttpError } from '../http/errors';
+import { withSpanSync } from '../observability/spans';
 import type { StoredRun } from './route-repository';
 
 /** A point further than this from every road is rejected rather than snapped. */
@@ -81,18 +82,38 @@ function pathDurationS(
   }, 0);
 }
 
+export const arrivalTime = (departure: Date, durationS: number | null): string | null =>
+  durationS === null ? null : new Date(departure.getTime() + durationS * 1000).toISOString();
+
 export function runAlgorithm(
   snapshot: GraphSnapshot,
   context: RunContext,
   algorithm: Algorithm,
   options: RunOptions,
 ): { result: RouteResult; run: StoredRun } {
-  const search = SEARCH_ALGORITHMS[algorithm](snapshot.graph, context.startNode, context.endNode, {
-    mode: context.mode,
-    conditions: context.conditions,
-    clock: () => performance.now(),
-    ...(algorithm === 'dfs' ? { maxExpansions: options.dfsMaxExpansions } : {}),
-  });
+  const search = withSpanSync(
+    `search ${algorithm}`,
+    { 'search.algorithm': algorithm, 'search.mode': context.mode },
+    (span) => {
+      const result = SEARCH_ALGORITHMS[algorithm](
+        snapshot.graph,
+        context.startNode,
+        context.endNode,
+        {
+          mode: context.mode,
+          conditions: context.conditions,
+          clock: () => performance.now(),
+          ...(algorithm === 'dfs' ? { maxExpansions: options.dfsMaxExpansions } : {}),
+        },
+      );
+      span.setAttributes({
+        'search.found': result.found,
+        'search.nodes_expanded': result.nodesExpanded,
+        'search.stop_reason': result.stopReason,
+      });
+      return result;
+    },
+  );
 
   const durationS = pathDurationS(snapshot, search, context.conditions);
   const { found, stopReason, nodesExpanded, maxFrontier, runtimeMs, path, pathEdgeIds } = search;
@@ -116,10 +137,7 @@ export function runAlgorithm(
       cost,
       costUnit: context.mode === 'fastest' ? 's' : 'm',
       durationS,
-      eta:
-        durationS === null
-          ? null
-          : new Date(context.departureTime.getTime() + durationS * 1000).toISOString(),
+      eta: arrivalTime(context.departureTime, durationS),
       geometry: pathGeometry(snapshot, search),
     },
     run: { ...shared, pathCost: cost, exploredOrder: search.exploredOrder },

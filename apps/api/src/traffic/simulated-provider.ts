@@ -14,7 +14,7 @@
  */
 import { haversineM, levelForSlowdown, type LatLng } from '@trf/routing-core';
 import type { CongestionLevel, RoadType } from '@trf/shared';
-import type { CongestionMap, TrafficProvider, TrafficRoad } from './provider';
+import type { CongestionMap, ForcedScenario, TrafficProvider, TrafficRoad } from './provider';
 import { hourInKarachi, jitterSlot } from './time';
 
 /** Saddar, central Karachi. */
@@ -42,6 +42,25 @@ export function hotspotFactor(road: TrafficRoad, centre: LatLng = CITY_CENTRE): 
   if (!MAJOR_ROADS.has(road.roadType)) return 1;
   const closeness = Math.max(0, 1 - haversineM(road.midpoint, centre) / HOTSPOT_RADIUS_M);
   return 1 + MAX_HOTSPOT_BOOST * closeness;
+}
+
+/** The hour whose profile a scenario uses; others keep the real hour. */
+const SCENARIO_HOUR: Partial<Record<ForcedScenario, number>> = { rush_hour: 8, night: 3 };
+
+/** Approximately the National Stadium, east of the centre. */
+export const EVENT_VENUE: LatLng = { lat: 24.8964, lng: 67.0822 };
+export const EVENT_RADIUS_M = 4000;
+const MAX_EVENT_DELAY = 2.5;
+const EVENT_CITYWIDE_DELAY = 0.3;
+
+/**
+ * Extra slowdown during a major event: heavy around the venue, fading to nothing
+ * at the radius, plus a little on major roads everywhere.
+ */
+export function eventDelay(road: TrafficRoad): number {
+  const closeness = Math.max(0, 1 - haversineM(road.midpoint, EVENT_VENUE) / EVENT_RADIUS_M);
+  const citywide = MAJOR_ROADS.has(road.roadType) ? EVENT_CITYWIDE_DELAY : 0;
+  return MAX_EVENT_DELAY * closeness + citywide;
 }
 
 /** A repeatable pseudo-random number in [0, 1). */
@@ -72,12 +91,16 @@ export function createSimulatedTrafficProvider({
 }: SimulatorOptions): TrafficProvider {
   return {
     name: 'simulator',
-    async getCongestion(time: Date, roads: readonly TrafficRoad[]): Promise<CongestionMap> {
+    async getCongestion(
+      time: Date,
+      roads: readonly TrafficRoad[],
+      scenario?: ForcedScenario,
+    ): Promise<CongestionMap> {
       const profiles = await loadProfiles();
       if (profiles.size === 0) {
         throw new Error('No traffic profiles found. Run npm run seed.');
       }
-      const hour = hourInKarachi(time);
+      const hour = (scenario && SCENARIO_HOUR[scenario]) ?? hourInKarachi(time);
       const slot = jitterSlot(time);
       const congestion = new Map<number, CongestionLevel>();
 
@@ -89,7 +112,10 @@ export function createSimulatedTrafficProvider({
             ? MIN_SURGE + SURGE_RANGE * seededRandom(seed, road.id, slot, 3)
             : 0;
         const delay = Math.max(0, profile - 1);
-        const level = levelForSlowdown(1 + delay * hotspotFactor(road, centre) * jitter + surge);
+        const event = scenario === 'major_event' ? eventDelay(road) : 0;
+        const level = levelForSlowdown(
+          1 + delay * hotspotFactor(road, centre) * jitter + surge + event,
+        );
         if (level !== 'free') congestion.set(road.id, level);
       }
       return congestion;

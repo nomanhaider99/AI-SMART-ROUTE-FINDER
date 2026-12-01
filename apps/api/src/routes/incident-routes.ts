@@ -17,6 +17,7 @@ import {
 import type { GraphStore } from '../graph/graph-store';
 import { twinOf } from '../graph/graph-store';
 import { HttpError } from '../http/errors';
+import type { RateLimiters } from '../http/rate-limit';
 import type { Incident } from '../incidents/incident-repository';
 import type { IncidentService } from '../incidents/incident-service';
 
@@ -33,7 +34,7 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const mayResolve = (incident: Incident, user: AuthUser): boolean =>
   user.role === 'admin' || incident.reportedBy === user.id;
 
-export function createIncidentRouter(deps: IncidentDependencies): Router {
+export function createIncidentRouter(deps: IncidentDependencies, limits: RateLimiters): Router {
   const { auth, graphStore, incidentService, now = () => new Date() } = deps;
   const router = Router();
 
@@ -76,7 +77,7 @@ export function createIncidentRouter(deps: IncidentDependencies): Router {
     res.json({ incident });
   });
 
-  router.post('/', requireAuth(auth), async (req, res) => {
+  router.post('/', requireAuth(auth), limits.incidentReport, async (req, res) => {
     const user = currentUser(req);
     const input = createIncidentSchema.parse(req.body);
     const time = now();

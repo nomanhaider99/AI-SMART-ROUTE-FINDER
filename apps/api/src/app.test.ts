@@ -14,8 +14,10 @@ const build = (overrides: Partial<AppDependencies> = {}) =>
   createTestApp({ overrides: { getGraphBounds: () => Promise.resolve(bounds), ...overrides } }).app;
 
 describe('GET /api/v1/health', () => {
-  it('returns 200 when the database answers', async () => {
-    const response = await request(build()).get('/api/v1/health');
+  it('returns 200 when the database answers and the graph is loaded', async () => {
+    const app = build();
+    await request(app).get('/api/v1/graph/nearest?lat=24.85&lng=67');
+    const response = await request(app).get('/api/v1/health');
     expect(response.status).toBe(200);
     expect(healthResponseSchema.parse(response.body)).toMatchObject({ status: 'ok', db: 'up' });
   });
@@ -68,7 +70,7 @@ describe('cross-cutting behaviour', () => {
   it('rejects oversized bodies with 413', async () => {
     const response = await request(build())
       .post('/api/v1/health')
-      .send({ blob: 'x'.repeat(200_000) });
+      .send({ blob: 'x'.repeat(20_000) });
     expect(response.status).toBe(413);
     expect(apiErrorSchema.parse(response.body).error.code).toBe('PAYLOAD_TOO_LARGE');
   });

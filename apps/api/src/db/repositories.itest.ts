@@ -10,7 +10,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { saveRoadGraph } from '../../../../scripts/lib/save-graph';
 import type { RoadGraph } from '../../../../scripts/lib/osm-graph';
 import { buildTrafficProfiles } from '../../../../scripts/lib/traffic-profiles';
+import { InMemorySpanExporter, SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
+import { createAdminRepository } from '../admin/admin-repository';
 import { createUserRepository } from '../auth/user-repository';
+import { instrumentPool } from '../observability/db-tracing';
+import { withSpan } from '../observability/spans';
+import { registerTracing } from '../observability/tracing';
 import { databaseEnvSchema, loadEnv } from '../config/load-env';
 import { loadGraphData } from '../graph/graph-repository';
 import { createIncidentRepository } from '../incidents/incident-repository';
@@ -369,5 +374,144 @@ describe('history query', () => {
       items: [],
       total: 0,
     });
+  });
+});
+
+describe('admin statistics, trace pruning and scenarios', () => {
+  async function seedRuns() {
+    const routes = createRouteRepository(handle.db);
+    const { id: userId } = await user();
+    const [start, , end] = (await loadGraphData(handle.db)).nodes;
+    if (!start || !end) throw new Error('missing nodes');
+    const run = (found: boolean, cost: number | null, nodes: number) => ({
+      algorithm: 'astar' as const,
+      found,
+      stopReason: found ? ('goal' as const) : ('unreachable' as const),
+      pathCost: cost,
+      distanceM: cost,
+      nodesExpanded: nodes,
+      maxFrontier: 1,
+      runtimeMs: nodes / 10,
+      path: [start.id],
+      pathEdgeIds: [],
+      exploredOrder: [start.id, end.id],
+    });
+    for (const [mode, one] of [
+      ['fastest', run(true, 10, 100)],
+      ['fastest', run(true, 20, 300)],
+      ['fastest', run(false, null, 200)],
+      ['shortest', run(true, 5000, 50)],
+    ] as const) {
+      await routes.save({
+        userId,
+        startNode: start.id,
+        endNode: end.id,
+        algorithm: 'astar',
+        mode,
+        departureTime: new Date(),
+        runs: [one],
+      });
+    }
+    return { routes, userId };
+  }
+
+  it('averages per algorithm and mode, ignoring missing costs', async () => {
+    await seedRuns();
+    const stats = await createAdminRepository(handle.db).stats(new Date());
+    expect(stats.totals).toMatchObject({ queries: 4, queriesLast24h: 4, users: 1 });
+    expect(stats.algorithms).toEqual([
+      {
+        algorithm: 'astar',
+        mode: 'fastest',
+        runs: 3,
+        found: 2,
+        avgNodesExpanded: 200,
+        avgRuntimeMs: 20,
+        avgCost: 15,
+      },
+      {
+        algorithm: 'astar',
+        mode: 'shortest',
+        runs: 1,
+        found: 1,
+        avgNodesExpanded: 50,
+        avgRuntimeMs: 5,
+        avgCost: 5000,
+      },
+    ]);
+  });
+
+  it('works with no data at all', async () => {
+    const stats = await createAdminRepository(handle.db).stats(new Date());
+    expect(stats.algorithms).toEqual([]);
+    expect(stats.totals.queries).toBe(0);
+  });
+
+  it('lists incidents with their reporter', async () => {
+    const { id: reportedBy } = await user('reporter@example.com');
+    await createIncidentRepository(handle.db).create({
+      edgeId: 1,
+      type: 'closure',
+      bothDirections: true,
+      reportedBy,
+      startsAt: new Date(),
+      endsAt: new Date(Date.now() + 60_000),
+    });
+    const [row] = await createAdminRepository(handle.db).recentIncidents(10);
+    expect(row).toMatchObject({ edgeId: 1, reporterEmail: 'reporter@example.com' });
+  });
+
+  it('empties old traces once, keeping the history summaries', async () => {
+    const { routes, userId } = await seedRuns();
+    await expect(routes.pruneTraces(new Date(Date.now() - 60_000))).resolves.toBe(0);
+    await expect(routes.pruneTraces(new Date(Date.now() + 60_000))).resolves.toBe(4);
+    await expect(routes.pruneTraces(new Date(Date.now() + 60_000))).resolves.toBe(0);
+    await expect(routes.getExploredOrder(1, 'astar')).resolves.toEqual([]);
+    expect((await routes.history(userId, { limit: 10, offset: 0 })).total).toBe(4);
+  });
+
+  it('stores and reloads a forced scenario', async () => {
+    const store = createLiveTrafficStore(handle.db);
+    const scenario = { name: 'major_event' as const, until: new Date('2026-12-01T05:00:00Z') };
+    const updatedAt = new Date('2026-12-01T04:00:00Z');
+    await store.save('sim', { updatedAt, congestion: new Map(), scenario });
+    expect((await store.load('sim'))?.scenario).toEqual(scenario);
+    await store.save('sim', { updatedAt, congestion: new Map() });
+    expect((await store.load('sim'))?.scenario).toBeUndefined();
+  });
+});
+
+describe('database tracing', () => {
+  it('records each query once, with its SQL but never its values', async () => {
+    const exporter = new InMemorySpanExporter();
+    const stop = registerTracing('itest', new SimpleSpanProcessor({ exporter }));
+    const traced = createDatabase(testUrl.toString());
+    instrumentPool(traced.pool);
+    try {
+      await withSpan('parent', {}, async () => {
+        await createUserRepository(traced.db).findByEmail('private@example.com');
+        await traced.db.transaction(async (tx) => {
+          await tx.execute(sql`select 1`);
+        });
+      });
+      const spans = exporter.getFinishedSpans();
+      const parent = spans.find((span) => span.name === 'parent');
+      const queries = spans.filter((span) => span.name.startsWith('db '));
+      expect(queries.map((span) => span.name)).toEqual([
+        'db SELECT',
+        'db BEGIN',
+        'db SELECT',
+        'db COMMIT',
+      ]);
+      for (const span of queries) {
+        expect(span.parentSpanContext?.spanId).toBe(parent?.spanContext().spanId);
+        expect(JSON.stringify(span.attributes)).not.toContain('private@example.com');
+      }
+      await expect(traced.db.execute(sql`select * from no_such_table`)).rejects.toThrow();
+      expect(exporter.getFinishedSpans().at(-1)?.status.code).toBe(2);
+    } finally {
+      await traced.close();
+      await stop();
+    }
   });
 });

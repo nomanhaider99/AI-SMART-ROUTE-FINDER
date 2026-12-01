@@ -2,6 +2,7 @@
 import { createGraph, type Graph, type GraphEdge, type GraphNode } from '@trf/routing-core';
 import { ROAD_TYPES, type RoadType } from '@trf/shared';
 import type { EdgeGeometry } from '../db/schema';
+import { withSpan } from '../observability/spans';
 import { HttpError } from '../http/errors';
 import type { TrafficRoad } from '../traffic/provider';
 import { createSpatialIndex, type SpatialIndex } from './spatial-index';
@@ -131,8 +132,15 @@ export class GraphStore {
 
   /** The cached graph, loading it first if necessary. */
   get(): Promise<GraphSnapshot> {
-    if (this.#snapshot) return Promise.resolve(this.#snapshot);
-    return this.#pending ?? this.refresh();
+    const cached = this.#snapshot;
+    return withSpan('graph.cache.lookup', { 'cache.hit': cached !== undefined }, () =>
+      cached ? Promise.resolve(cached) : (this.#pending ?? this.refresh()),
+    );
+  }
+
+  /** The cached graph if there is one, without loading. */
+  peek(): GraphSnapshot | undefined {
+    return this.#snapshot;
   }
 
   /**

@@ -36,15 +36,19 @@ export function createLiveTrafficStore(db: Database): LiveTrafficStore {
           const rows = await tx
             .select({ edgeId: edgeTraffic.edgeId, level: edgeTraffic.level })
             .from(edgeTraffic);
+          const { scenario, scenarioUntil, updatedAt } = state;
           return {
-            updatedAt: state.updatedAt,
+            updatedAt,
             congestion: new Map(rows.map((row) => [row.edgeId, row.level])),
+            ...(scenario && scenarioUntil
+              ? { scenario: { name: scenario, until: scenarioUntil } }
+              : {}),
           };
         },
         { isolationLevel: 'repeatable read', accessMode: 'read only' },
       ),
 
-    save: async (provider, { congestion, updatedAt }) => {
+    save: async (provider, { congestion, updatedAt, scenario }) => {
       const ids: number[] = [];
       const levels: CongestionLevel[] = [];
       const multipliers: number[] = [];
@@ -81,10 +85,16 @@ export function createLiveTrafficStore(db: Database): LiveTrafficStore {
             set level = excluded.level,
                 multiplier = excluded.multiplier,
                 updated_at = excluded.updated_at`);
+        const state = {
+          provider,
+          updatedAt,
+          scenario: scenario?.name ?? null,
+          scenarioUntil: scenario?.until ?? null,
+        };
         await tx
           .insert(trafficState)
-          .values({ id: 1, provider, updatedAt })
-          .onConflictDoUpdate({ target: trafficState.id, set: { provider, updatedAt } });
+          .values({ id: 1, ...state })
+          .onConflictDoUpdate({ target: trafficState.id, set: state });
       });
     },
   };

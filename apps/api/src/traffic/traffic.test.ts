@@ -9,6 +9,8 @@ import { karachi, seededProfiles } from '../testing/test-app';
 import type { CongestionMap, TrafficProvider, TrafficRoad } from './provider';
 import {
   CITY_CENTRE,
+  EVENT_VENUE,
+  eventDelay,
   createSimulatedTrafficProvider,
   hotspotFactor,
   seededRandom,
@@ -106,7 +108,7 @@ describe('TrafficService', () => {
   function setUp() {
     const clock = { time: karachi('01T12:00') };
     let version = 0;
-    const getCongestion = vi.fn((): Promise<CongestionMap> => {
+    const getCongestion = vi.fn<TrafficProvider['getCongestion']>((): Promise<CongestionMap> => {
       version++;
       return Promise.resolve(new Map([[version, 'heavy' as const]]));
     });
@@ -156,6 +158,7 @@ describe('TrafficService', () => {
     store.stored = { provider: 'fake', updatedAt: after(-11), congestion: new Map() };
     await service.trafficAt(clock.time, []);
     expect(getCongestion).toHaveBeenCalledTimes(1);
+    await service.flush();
     expect(store.stored.updatedAt).toEqual(clock.time);
 
     clock.time = after(10);
@@ -180,6 +183,37 @@ describe('TrafficService', () => {
     expect(getCongestion).toHaveBeenCalledTimes(1);
   });
 
+  it('does not make a request wait for a slow database write (cold start)', async () => {
+    const { service, store, clock } = setUp();
+    let finishWrite: () => void = () => undefined;
+    store.save = () =>
+      new Promise<void>((resolve) => {
+        finishWrite = resolve;
+      });
+    await expect(service.trafficAt(clock.time, [])).resolves.toMatchObject({ source: 'live' });
+    let stored = false;
+    void service.flush().then(() => {
+      stored = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(stored).toBe(false);
+    finishWrite();
+    await service.flush();
+  });
+
+  it('applies a new scenario even while another computation is running', async () => {
+    const { service, getCongestion, clock } = setUp();
+    const running = service.tick([]);
+    const until = new Date(clock.time.getTime() + 60_000);
+    const forced = service.setScenario({ name: 'night', until }, []);
+    await running;
+    await expect(forced).resolves.toMatchObject({ scenario: { name: 'night' } });
+    expect(getCongestion.mock.calls.at(-1)).toEqual([clock.time, [], 'night']);
+    await expect(service.trafficAt(clock.time, [])).resolves.toMatchObject({
+      scenario: { name: 'night' },
+    });
+  });
+
   it('shares one computation between concurrent requests', async () => {
     const { service, getCongestion } = setUp();
     await Promise.all([service.tick([]), service.tick([])]);
@@ -193,6 +227,7 @@ describe('TrafficService', () => {
     store.load = () => Promise.reject(new Error('read failed'));
     store.save = () => Promise.reject(new Error('write failed'));
     await expect(service.trafficAt(clock.time, [])).resolves.toMatchObject({ source: 'live' });
+    await service.flush();
     expect(onStoreError).toHaveBeenCalledTimes(2);
   });
 
@@ -246,6 +281,34 @@ describe('IncidentService', () => {
   });
 });
 
+describe('scenarios in the simulator', () => {
+  const time = karachi('01T13:00');
+
+  it('rush hour and night use their own hour of the day', async () => {
+    const rush = await simulator().getCongestion(time, roads, 'rush_hour');
+    const night = await simulator().getCongestion(time, roads, 'night');
+    expect(rush.size).toBeGreaterThan(roads.length * 0.9);
+    expect(night.size).toBeLessThan(roads.length * 0.05);
+  });
+
+  it('a major event jams the roads around the venue most', async () => {
+    const place = (id: number, midpoint: typeof EVENT_VENUE): TrafficRoad => ({
+      id,
+      roadType: 'residential',
+      midpoint,
+    });
+    const nearVenue = place(1, EVENT_VENUE);
+    const farAway = place(2, { lat: 24.8, lng: 66.99 });
+    expect(eventDelay(nearVenue)).toBeCloseTo(2.5, 9);
+    expect(eventDelay(farAway)).toBe(0);
+    expect(eventDelay({ ...farAway, roadType: 'primary' })).toBeCloseTo(0.3, 9);
+
+    const night = karachi('02T03:00');
+    const congestion = await simulator().getCongestion(night, [nearVenue, farAway], 'major_event');
+    expect(['heavy', 'standstill']).toContain(congestion.get(1));
+  });
+});
+
 describe('createTrafficJob', () => {
   const graphStore = { get: () => Promise.resolve(buildSnapshot(cityGraph())) };
   const logger = pino({ level: 'silent' });
@@ -261,6 +324,25 @@ describe('createTrafficJob', () => {
     })();
     expect(expire).toHaveBeenCalledOnce();
     expect(tick).toHaveBeenCalledOnce();
+  });
+
+  it('removes old traces, and a failure there is only logged', async () => {
+    const pruneTraces = vi
+      .fn<() => Promise<number>>()
+      .mockResolvedValueOnce(3)
+      .mockRejectedValue(new Error('db down'));
+    const job = createTrafficJob({
+      graphStore,
+      incidentService: { expire: () => Promise.resolve(0) },
+      trafficService: {
+        tick: () => Promise.resolve({ congestion: new Map(), updatedAt: new Date() }),
+      },
+      logger,
+      pruneTraces,
+    });
+    await job();
+    await expect(job()).resolves.toBeUndefined();
+    expect(pruneTraces).toHaveBeenCalledTimes(2);
   });
 
   it('never throws, and one failed step does not stop the other', async () => {

@@ -2,6 +2,7 @@ import { searchQuerySchema, type GraphBoundsResponse } from '@trf/shared';
 import { Router } from 'express';
 import type { GraphStore } from '../graph/graph-store';
 import { HttpError } from '../http/errors';
+import type { RateLimiters } from '../http/rate-limit';
 import type { Geocoder } from '../search/geocoder';
 import { searchStreets } from '../search/street-search';
 
@@ -12,7 +13,7 @@ export interface SearchDependencies {
   geocoder: Geocoder | undefined;
 }
 
-export function createSearchRouter(deps: SearchDependencies): Router {
+export function createSearchRouter(deps: SearchDependencies, limits: RateLimiters): Router {
   const router = Router();
 
   router.get('/streets', async (req, res) => {
@@ -20,7 +21,7 @@ export function createSearchRouter(deps: SearchDependencies): Router {
     res.json({ places: searchStreets(await deps.graphStore.get(), q) });
   });
 
-  router.get('/places', async (req, res) => {
+  router.get('/places', limits.placeSearch, async (req, res) => {
     const { q } = searchQuerySchema.parse(req.query);
     if (!deps.geocoder) {
       throw new HttpError(404, 'SEARCH_DISABLED', 'Place search is switched off');

@@ -9,12 +9,15 @@ import { createApp, type AppDependencies } from '../app';
 import { createTokenService } from '../auth/tokens';
 import { GraphStore, type GraphData } from '../graph/graph-store';
 import { IncidentService } from '../incidents/incident-service';
+import type { CachedSearch } from '../routes/route-routes';
+import { ResultCache } from '../routing/result-cache';
 import {
   createSimulatedTrafficProvider,
   type TrafficProfiles,
 } from '../traffic/simulated-provider';
 import { TrafficService } from '../traffic/traffic-service';
 import {
+  memoryAdminRepository,
   memoryIncidentRepository,
   memoryRouteRepository,
   memorySavedRouteRepository,
@@ -60,23 +63,34 @@ export function createTestApp({
   const savedRoutes = memorySavedRouteRepository();
   const tokens = createTokenService(TEST_SECRET);
   const incidentService = new IncidentService(incidents, now);
-  const trafficService = new TrafficService({
-    provider: createSimulatedTrafficProvider({
-      loadProfiles: () => Promise.resolve(seededProfiles()),
-      seed: 1,
-    }),
-    store: trafficStore,
-    staleAfterMs: 10 * 60_000,
-    now,
-  });
+  const createTrafficService = () =>
+    new TrafficService({
+      provider: createSimulatedTrafficProvider({
+        loadProfiles: () => Promise.resolve(seededProfiles()),
+        seed: 1,
+      }),
+      store: trafficStore,
+      staleAfterMs: 10 * 60_000,
+      now,
+    });
+  const trafficService = createTrafficService();
+  const graphStore = new GraphStore(graph);
 
   const app = createApp({
     logger: pino({ level: 'silent' }),
     corsOrigins: ['http://localhost:3000'],
     pingDatabase: () => Promise.resolve(),
     getGraphBounds: () => Promise.resolve({ nodeCount: 0, edgeCount: 0, bounds: null }),
-    graphStore: new GraphStore(graph),
+    graphStore,
     routeRepository: routes,
+    resultCache: new ResultCache<CachedSearch>({
+      ttlMs: 60_000,
+      maxEntries: 20,
+      now: () => clock.time.getTime(),
+    }),
+    adminRepository: memoryAdminRepository(users, incidents),
+    rateLimits: false,
+    trustProxy: 0,
     dfsMaxExpansions: 1000,
     trafficService,
     incidentService,
@@ -109,6 +123,10 @@ export function createTestApp({
   return {
     app,
     clock,
+    trafficService,
+    snapshot: () => graphStore.get(),
+    /** A new service over the same stored state, as after a server restart. */
+    restartTraffic: createTrafficService,
     users,
     routes,
     incidents,

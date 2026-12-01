@@ -10,6 +10,12 @@ import { createSimulatedTrafficProvider } from './traffic/simulated-provider';
 import { createTrafficJob } from './traffic/traffic-job';
 import { createSavedRouteRepository } from './saved/saved-route-repository';
 import { createNominatimGeocoder } from './search/geocoder';
+import { createAdminRepository } from './admin/admin-repository';
+import { DEFAULT_RATE_LIMITS } from './http/rate-limit';
+import { instrumentPool } from './observability/db-tracing';
+import { resolveTraceExporter, startTracing } from './observability/tracing';
+import { ResultCache } from './routing/result-cache';
+import type { CachedSearch } from './routes/route-routes';
 import { createLiveTrafficStore, loadTrafficProfiles } from './traffic/traffic-repository';
 import { TrafficService } from './traffic/traffic-service';
 import { apiEnvSchema } from './config/api-env';
@@ -20,6 +26,8 @@ import { GraphStore } from './graph/graph-store';
 import { createRouteRepository } from './routing/route-repository';
 
 const env = loadEnv(apiEnvSchema);
+const traceExporter = resolveTraceExporter(env);
+const stopTracing = startTracing(env.OTEL_SERVICE_NAME, traceExporter);
 
 const logger = pino({
   level: env.LOG_LEVEL,
@@ -31,6 +39,7 @@ const database = createDatabase(env.DATABASE_URL, (error) => {
   // pg attaches the whole client (user, host, cancel key) to this error; log only the message.
   logger.error({ reason: error.message }, 'Idle database connection failed');
 });
+instrumentPool(database.pool);
 
 const graphStore = new GraphStore(() => loadGraphData(database.db), {
   onLoaded: ({ graph }, milliseconds) => {
@@ -60,7 +69,18 @@ const trafficService = new TrafficService({
   },
 });
 
-const runTrafficJob = createTrafficJob({ graphStore, trafficService, incidentService, logger });
+const routeRepository = createRouteRepository(database.db);
+const retentionMs = env.TRACE_RETENTION_DAYS * 24 * 60 * 60_000;
+
+const runTrafficJob = createTrafficJob({
+  graphStore,
+  trafficService,
+  incidentService,
+  logger,
+  ...(retentionMs > 0
+    ? { pruneTraces: () => routeRepository.pruneTraces(new Date(Date.now() - retentionMs)) }
+    : {}),
+});
 
 const app = createApp({
   logger,
@@ -70,7 +90,14 @@ const app = createApp({
   },
   getGraphBounds: () => getGraphBounds(database.db),
   graphStore,
-  routeRepository: createRouteRepository(database.db),
+  routeRepository,
+  resultCache: new ResultCache<CachedSearch>({
+    ttlMs: env.ROUTE_CACHE_TTL_SECONDS * 1000,
+    maxEntries: 50,
+  }),
+  adminRepository: createAdminRepository(database.db),
+  rateLimits: env.RATE_LIMIT_ENABLED ? DEFAULT_RATE_LIMITS : false,
+  trustProxy: env.TRUST_PROXY,
   dfsMaxExpansions: env.DFS_MAX_EXPANSIONS,
   trafficService,
   incidentService,
@@ -91,7 +118,7 @@ const server = app.listen(port, (error) => {
     logger.fatal({ err: error }, 'Could not start the API');
     process.exit(1);
   }
-  logger.info(`API listening on http://localhost:${port}/api/v1`);
+  logger.info(`API listening on http://localhost:${port}/api/v1 (traces: ${traceExporter})`);
   // Warm the caches now; if this fails, the next job run or request tries again.
   void runTrafficJob();
 });
@@ -105,7 +132,12 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     logger.info(`${signal} received, shutting down`);
     void trafficSchedule.stop();
     server.close(() => {
-      void database.close().then(() => process.exit(0));
+      void trafficService
+        .flush()
+        .then(() => database.close())
+        // Send any spans still waiting before leaving.
+        .then(stopTracing)
+        .then(() => process.exit(0));
     });
     // Do not hang forever on open connections.
     setTimeout(() => process.exit(1), 10_000).unref();

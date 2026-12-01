@@ -41,6 +41,14 @@ describe('API environment', () => {
     );
   });
 
+  it('keeps rate limiting on in production', () => {
+    const off = { DATABASE_URL, JWT_SECRET, RATE_LIMIT_ENABLED: 'false' };
+    expect(parseEnv(apiEnvSchema, off).RATE_LIMIT_ENABLED).toBe(false);
+    expect(() => parseEnv(apiEnvSchema, { ...off, NODE_ENV: 'production' })).toThrow(
+      /RATE_LIMIT_ENABLED/,
+    );
+  });
+
   it('names the bad variable without printing its value', () => {
     let message = '';
     try {

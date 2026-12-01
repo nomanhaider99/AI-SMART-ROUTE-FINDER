@@ -33,6 +33,10 @@ export type Algorithm = (typeof ALGORITHMS)[number];
 export const QUERY_ALGORITHMS = [...ALGORITHMS, 'compare'] as const;
 export type QueryAlgorithm = (typeof QUERY_ALGORITHMS)[number];
 
+/** Traffic situations an admin can force on live traffic. `normal` clears it. */
+export const TRAFFIC_SCENARIOS = ['normal', 'rush_hour', 'major_event', 'night'] as const;
+export type TrafficScenario = (typeof TRAFFIC_SCENARIOS)[number];
+
 export const ROUTE_MODES = ['fastest', 'shortest'] as const;
 export type RouteMode = (typeof ROUTE_MODES)[number];
 

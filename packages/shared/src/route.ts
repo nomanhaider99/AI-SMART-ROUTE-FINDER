@@ -73,6 +73,8 @@ const routeContextShape = {
   departureTime: z.iso.datetime(),
   /** `live` for departures close to now, otherwise a forecast for that time. */
   trafficSource: z.enum(['live', 'forecast']),
+  /** True if an identical recent search was reused (runtimes are from that run). */
+  cached: z.boolean(),
   start: snappedPointSchema,
   end: snappedPointSchema,
 };

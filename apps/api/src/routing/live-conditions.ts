@@ -88,6 +88,8 @@ export function conditionLookup(
 export interface LiveConditions {
   trafficSource: TrafficView['source'];
   lookup: ConditionLookup;
+  /** What the lookup was built from, for recognising identical conditions. */
+  fingerprint: { congestion: object; incidents: string };
 }
 
 export interface ConditionSources {
@@ -108,5 +110,12 @@ export async function conditionsAt(
   return {
     trafficSource: traffic.source,
     lookup: conditionLookup(traffic, incidentEffects(snapshot, incidents)),
+    fingerprint: {
+      congestion: traffic.congestion,
+      incidents: incidents
+        .map((i) => `${i.id}:${i.type}:${i.edgeId}:${i.bothDirections}`)
+        .sort()
+        .join(','),
+    },
   };
 }

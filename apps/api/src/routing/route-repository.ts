@@ -1,5 +1,5 @@
 import type { Algorithm, HistoryItem, QueryAlgorithm, RouteMode, StopReason } from '@trf/shared';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Database } from '../db/client';
 import { algorithmRuns, nodes, routeQueries } from '../db/schema';
@@ -47,6 +47,11 @@ export interface RouteRepository {
   save(route: NewRoute): Promise<number>;
   findQuery(queryId: number): Promise<StoredQuery | undefined>;
   getExploredOrder(queryId: number, algorithm: Algorithm): Promise<number[] | undefined>;
+  /**
+   * Empties the explored orders (by far the largest data) of searches made before
+   * a time. History keeps its summaries. Returns how many runs were emptied.
+   */
+  pruneTraces(before: Date): Promise<number>;
 }
 
 export function createRouteRepository(db: Database): RouteRepository {
@@ -137,6 +142,26 @@ export function createRouteRepository(db: Database): RouteRepository {
         .orderBy(asc(algorithmRuns.id));
       const [first] = rows;
       return first && { userId: first.userId, algorithms: rows.map((row) => row.algorithm) };
+    },
+
+    pruneTraces: async (before) => {
+      const pruned = await db
+        .update(algorithmRuns)
+        .set({ exploredOrder: [] })
+        .where(
+          and(
+            sql`${algorithmRuns.exploredOrder} <> '[]'::jsonb`,
+            inArray(
+              algorithmRuns.queryId,
+              db
+                .select({ id: routeQueries.id })
+                .from(routeQueries)
+                .where(lt(routeQueries.createdAt, before)),
+            ),
+          ),
+        )
+        .returning({ id: algorithmRuns.id });
+      return pruned.length;
     },
 
     getExploredOrder: async (queryId, algorithm) => {

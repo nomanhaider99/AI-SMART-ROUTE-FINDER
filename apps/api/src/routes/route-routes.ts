@@ -16,18 +16,23 @@ import { Router } from 'express';
 import { optionalAuth, type AuthDependencies, type AuthUser } from '../auth/middleware';
 import type { GraphStore } from '../graph/graph-store';
 import { HttpError } from '../http/errors';
+import type { RateLimiters } from '../http/rate-limit';
+import type { ResultCache } from '../routing/result-cache';
 import { conditionsAt, type ConditionSources } from '../routing/live-conditions';
 import type { RouteRepository, StoredRun } from '../routing/route-repository';
-import { runAlgorithm, snapPoint, type RunOptions } from '../routing/route-service';
+import { arrivalTime, runAlgorithm, snapPoint, type RunOptions } from '../routing/route-service';
+
+export type CachedSearch = { result: RouteResult; run: StoredRun }[];
 
 export interface RouteDependencies extends RunOptions, ConditionSources {
+  resultCache: ResultCache<CachedSearch>;
   auth: AuthDependencies;
   graphStore: Pick<GraphStore, 'get'>;
   routeRepository: RouteRepository;
   now?: () => Date;
 }
 
-export function createRouteRouter(deps: RouteDependencies): Router {
+export function createRouteRouter(deps: RouteDependencies, limits: RateLimiters): Router {
   const router = Router();
   router.use(optionalAuth(deps.auth));
 
@@ -51,20 +56,29 @@ export function createRouteRouter(deps: RouteDependencies): Router {
       departureTime,
     };
 
-    const { lookup, trafficSource } = await conditionsAt(snapshot, departureTime, deps);
-
-    const results: RouteResult[] = [];
-    const runs: StoredRun[] = [];
-    for (const algorithm of algorithms) {
-      const { result, run } = runAlgorithm(
-        snapshot,
-        { ...context, conditions: lookup },
-        algorithm,
-        deps,
+    const { lookup, trafficSource, fingerprint } = await conditionsAt(
+      snapshot,
+      departureTime,
+      deps,
+    );
+    const key = deps.resultCache.key({
+      objects: [snapshot, fingerprint.congestion],
+      values: [fingerprint.incidents, start.nodeId, end.nodeId, request.mode, algorithms.join(',')],
+    });
+    const remembered = deps.resultCache.get(key);
+    const searches =
+      remembered ??
+      algorithms.map((algorithm) =>
+        runAlgorithm(snapshot, { ...context, conditions: lookup }, algorithm, deps),
       );
-      results.push(result);
-      runs.push(run);
-    }
+    if (!remembered) deps.resultCache.set(key, searches);
+
+    // The arrival time depends on this request's departure, even for a cached search.
+    const results = searches.map(({ result }) => ({
+      ...result,
+      eta: arrivalTime(departureTime, result.durationS),
+    }));
+    const runs = searches.map((search) => search.run);
 
     const queryId = await deps.routeRepository.save({
       ...context,
@@ -80,13 +94,14 @@ export function createRouteRouter(deps: RouteDependencies): Router {
         mode: request.mode,
         departureTime: departureTime.toISOString(),
         trafficSource,
+        cached: remembered !== undefined,
         start,
         end,
       },
     };
   }
 
-  router.post('/', async (req, res) => {
+  router.post('/', limits.route, async (req, res) => {
     const { algorithm, ...request } = routeRequestSchema.parse(req.body);
     const { response, results } = await execute(request, algorithm, [algorithm], req.user);
     const [result] = results;
@@ -94,7 +109,7 @@ export function createRouteRouter(deps: RouteDependencies): Router {
     res.json({ ...response, result } satisfies RouteResponse);
   });
 
-  router.post('/compare', async (req, res) => {
+  router.post('/compare', limits.compare, async (req, res) => {
     const request = compareRequestSchema.parse(req.body);
     const { response, results } = await execute(request, 'compare', ALGORITHMS, req.user);
     res.json({ ...response, results } satisfies CompareResponse);
@@ -127,6 +142,14 @@ export function createRouteRouter(deps: RouteDependencies): Router {
     const exploredOrder = await deps.routeRepository.getExploredOrder(id, algorithm);
     if (!exploredOrder) {
       throw new HttpError(404, 'RUN_NOT_FOUND', `Query ${id} did not run ${algorithm}`);
+    }
+    // Every search expands at least one node, so an empty trace has been removed.
+    if (exploredOrder.length === 0) {
+      throw new HttpError(
+        410,
+        'TRACE_EXPIRED',
+        'The animation data for this old search has been removed. Search again to replay it.',
+      );
     }
 
     const { graph } = await deps.graphStore.get();

@@ -120,6 +120,9 @@ export const trafficState = pgTable(
     id: smallint('id').primaryKey().default(1),
     provider: text('provider').notNull(),
     updatedAt: timestamptz('updated_at').notNull(),
+    /** A scenario an admin forced, and when it ends. */
+    scenario: text('scenario', { enum: ['rush_hour', 'major_event', 'night'] }),
+    scenarioUntil: timestamptz('scenario_until'),
   },
   (table) => [check('traffic_state_single_row', sql`${table.id} = 1`)],
 );
@@ -187,17 +190,21 @@ export const algorithmRuns = pgTable(
   (table) => [unique('algorithm_runs_query_algorithm_unique').on(table.queryId, table.algorithm)],
 );
 
-export const savedRoutes = pgTable('saved_routes', {
-  id: serial('id').primaryKey(),
-  userId: integer('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' }),
-  name: text('name').notNull(),
-  // Stored as coordinates, not node ids, so saved routes survive a re-import.
-  startLat: doublePrecision('start_lat').notNull(),
-  startLng: doublePrecision('start_lng').notNull(),
-  endLat: doublePrecision('end_lat').notNull(),
-  endLng: doublePrecision('end_lng').notNull(),
-  preferredAlgorithm: algorithmEnum('preferred_algorithm').notNull(),
-  mode: routeModeEnum('mode').notNull(),
-});
+export const savedRoutes = pgTable(
+  'saved_routes',
+  {
+    id: serial('id').primaryKey(),
+    userId: integer('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    // Stored as coordinates, not node ids, so saved routes survive a re-import.
+    startLat: doublePrecision('start_lat').notNull(),
+    startLng: doublePrecision('start_lng').notNull(),
+    endLat: doublePrecision('end_lat').notNull(),
+    endLng: doublePrecision('end_lng').notNull(),
+    preferredAlgorithm: algorithmEnum('preferred_algorithm').notNull(),
+    mode: routeModeEnum('mode').notNull(),
+  },
+  (table) => [index('saved_routes_user_idx').on(table.userId)],
+);
