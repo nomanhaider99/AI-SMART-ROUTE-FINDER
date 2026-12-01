@@ -1,0 +1,235 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Visual direction: Karachi road wayfinding. Overpass is drawn from highway sign
+ * lettering; "sign" is the blue of a direction board and "marking" the yellow of
+ * lane paint. Cool concrete in light mode, blue slate (not black) in dark.
+ */
+:root {
+  --background: #edf1f2;
+  --foreground: #13232e;
+  --card: #ffffff;
+  --card-foreground: #13232e;
+  --popover: #ffffff;
+  --popover-foreground: #13232e;
+  --primary: #0f4c81;
+  --primary-foreground: #ffffff;
+  --secondary: #e1e8eb;
+  --secondary-foreground: #13232e;
+  --muted: #e4eaec;
+  --muted-foreground: #4a5e6b;
+  --accent: #dbe8f2;
+  --accent-foreground: #0c3a63;
+  --destructive: #a8201a;
+  --success: #1d6b43;
+  --border: #cdd7dc;
+  --input: #8fa3ae;
+  --ring: #0f4c81;
+  --radius: 0.375rem;
+
+  --sign: #0f4c81;
+  --sign-foreground: #ffffff;
+  --marking: #f5b800;
+  --marking-foreground: #231a00;
+  --route: #4a2fd6;
+}
+
+.dark {
+  --background: #12202b;
+  --foreground: #e6eef2;
+  --card: #192b38;
+  --card-foreground: #e6eef2;
+  --popover: #1f3443;
+  --popover-foreground: #e6eef2;
+  --primary: #7cc2f5;
+  --primary-foreground: #08202f;
+  --secondary: #24394a;
+  --secondary-foreground: #e6eef2;
+  --muted: #203545;
+  --muted-foreground: #a8bcc8;
+  --accent: #234259;
+  --accent-foreground: #d5ecfd;
+  --destructive: #ff9a8f;
+  --success: #7ed6a4;
+  --border: #30495b;
+  --input: #64808f;
+  --ring: #7cc2f5;
+
+  --sign: #14588f;
+  --sign-foreground: #ffffff;
+  --marking: #ffc61a;
+  --marking-foreground: #231a00;
+  --route: #a795ff;
+}
+
+@theme inline {
+  --font-sans: 'Overpass Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sign: var(--sign);
+  --color-sign-foreground: var(--sign-foreground);
+  --color-marking: var(--marking);
+  --color-marking-foreground: var(--marking-foreground);
+  --color-route: var(--route);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.25);
+  --radius-xl: calc(var(--radius) * 2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-extrabold tracking-tight text-balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* A direction board: blue panel with an inset white keyline. */
+@utility road-sign {
+  background: var(--sign);
+  color: var(--sign-foreground);
+  border-radius: calc(var(--radius) * 2);
+  box-shadow:
+    inset 0 0 0 3px var(--sign),
+    inset 0 0 0 5px rgb(255 255 255 / 0.92);
+}
+
+/* Native form controls that match the theme. */
+@utility field {
+  height: 2.5rem;
+  width: 100%;
+  border-radius: var(--radius);
+  border: 1px solid var(--input);
+  background: var(--card);
+  color: var(--foreground);
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+/* ---------------------------------------------------------------- the map */
+
+.leaflet-container {
+  font-family: inherit;
+  background: var(--muted);
+}
+
+/* OpenStreetMap tiles are light; in dark mode they are inverted and re-tinted. */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(190deg) brightness(0.9) contrast(0.88) saturate(0.55);
+}
+
+/* The extra .leaflet-container outranks Leaflet's own rules, which load later. */
+.dark .leaflet-container .leaflet-control-zoom a,
+.dark .leaflet-container .leaflet-control-attribution,
+.dark.leaflet-container .leaflet-control-attribution {
+  background: var(--card);
+  color: var(--foreground);
+  border-color: var(--border);
+}
+
+.dark .leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
+}
+
+.leaflet-container.picking {
+  cursor: crosshair;
+}
+
+/* Start and destination markers, shaped like route stops. */
+.pin {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+.pin-start {
+  background: var(--marking);
+  color: var(--marking-foreground);
+}
+
+.pin-end {
+  background: var(--sign);
+  color: #ffffff;
+}
+
+/* Signs marking road problems: "no entry" for closures, a yellow dot for slowdowns. */
+.road-closed {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+  background: linear-gradient(#ffffff, #ffffff) center / 12px 4px no-repeat #c4161c;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.5);
+}
+
+.road-slow {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 3px;
+  border-radius: 999px;
+  border: 3px solid #231a00;
+  background: var(--marking);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -3,8 +3,8 @@
 Finds routes on a real Karachi road network with classic AI search algorithms and simulated
 traffic. [`PLAN.md`](PLAN.md) is the full specification and tracks progress.
 
-**Status:** Phases 1 to 3 are complete: road data, search algorithms, simulated traffic,
-accounts and road incidents. There is no map UI yet (Phase 4).
+**Status:** Phases 1 to 4 are complete, including the web app. Production hardening and
+deployment (Phase 5) are still to come: **do not expose it publicly yet**.
 
 ## Local setup
 
@@ -70,8 +70,8 @@ Run these from the repository root.
    npm run dev
    ```
 
+   - Web app: <http://localhost:3000>
    - API: <http://localhost:4000/api/v1>
-   - Web: <http://localhost:3000> (a placeholder until Phase 4)
 
 ### Verify
 
@@ -100,40 +100,98 @@ edits will change the numbers slightly.
 
 ## Commands
 
-| Command                           | What it does                                                          |
-| --------------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`                     | API and web app with reload                                           |
-| `npm run db:migrate`              | Apply database migrations                                             |
-| `npm run db:generate`             | Generate a migration after editing `apps/api/src/db/schema.ts`        |
-| `npm run import:osm`              | Import the road network (replaces the stored graph)                   |
-| `npm run import:osm -- --refresh` | Download fresh road data first                                        |
-| `npm run import:osm -- --force`   | Allow deleting incidents and query history during a re-import         |
-| `npm run seed`                    | Upsert traffic profiles; create the admin if missing                  |
-| `npm test`                        | Run all tests (no database needed)                                    |
-| `npm run test:coverage`           | Tests plus `routing-core` coverage (fails below 90%)                  |
-| `npm run test:integration`        | Tests the SQL against Postgres, in a separate `traffic_test` database |
-| `npm run lint`                    | ESLint and Prettier check                                             |
-| `npm run format`                  | Apply Prettier                                                        |
-| `npm run typecheck`               | Type-check every workspace                                            |
+| Command                           | What it does                                                                                                         |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                     | API and web app with reload                                                                                          |
+| `npm run db:migrate`              | Apply database migrations                                                                                            |
+| `npm run db:generate`             | Generate a migration after editing `apps/api/src/db/schema.ts`                                                       |
+| `npm run import:osm`              | Import the road network (replaces the stored graph)                                                                  |
+| `npm run import:osm -- --refresh` | Download fresh road data first                                                                                       |
+| `npm run import:osm -- --force`   | Allow deleting incidents and query history during a re-import                                                        |
+| `npm run seed`                    | Upsert traffic profiles; create the admin if missing                                                                 |
+| `npm test`                        | Run all tests (no database needed)                                                                                   |
+| `npm run test:coverage`           | Tests plus `routing-core` coverage (fails below 90%)                                                                 |
+| `npm run test:integration`        | Tests the SQL against Postgres, in a separate `traffic_test` database                                                |
+| `npm run test:e2e`                | Playwright: real web app and API on a separate `traffic_e2e` database. First time: `npx playwright install chromium` |
+| `npm run build -w @trf/web`       | Production build of the web app (`npm run start -w @trf/web` serves it)                                              |
+| `npm run lint`                    | ESLint and Prettier check                                                                                            |
+| `npm run format`                  | Apply Prettier                                                                                                       |
+| `npm run typecheck`               | Type-check every workspace                                                                                           |
+
+## Using the web app
+
+| Page                  | What it does                                                       |
+| --------------------- | ------------------------------------------------------------------ |
+| `/`                   | Introduction, with UCS and A* searching a sample grid side by side |
+| `/map`                | The route planner                                                  |
+| `/problem`            | PLAN.md section 1A, filled in with your current trip               |
+| `/register`, `/login` | Accounts                                                           |
+| `/saved`, `/history`  | Your saved routes and past searches (login required)               |
+
+On `/map`:
+
+1. **Set the start and destination.** Type a street name and pick a suggestion, or press
+   **Enter** to search landmarks. You can also click the map, or use the two buttons beside
+   each box ("pick on the map" and "use the map centre"). Markers can be dragged.
+2. **Choose** an algorithm, fastest or shortest, and a departure time (Karachi time).
+3. Press **Find route**, or **Compare all** for the five-way table and charts. Choose a row to
+   show that algorithm's route.
+4. **Animate the search** to replay the explored nodes, with play, pause, position and speed.
+   The traffic colours are hidden while it plays.
+5. **Traffic** (top right) toggles the congestion overlay and its key. Zoom in for side streets.
+6. **Report a road problem** (login required): click a road, or move the map with the arrow
+   keys and pick the road at the centre. The route is recalculated.
+7. **Save route**, and open **Problem formulation** at the bottom of the panel.
+
+The address bar always describes the trip, so it can be bookmarked or shared. Every search
+(including automatic recalculations) is recorded in your history when you are signed in.
+
+![Comparing the five algorithms](docs/screenshots/05-compare.jpg)
+![UCS spreading out during the search animation](docs/screenshots/07-animation-ucs.jpg)
+![A reported closure and the recalculated route](docs/screenshots/12-after-closure.jpg)
+
+All screenshots are in [`docs/screenshots`](docs/screenshots). Map data and tiles
+© OpenStreetMap contributors.
+
+### Place search
+
+Street names are searched in your own database. Landmark search sends the typed text, only
+when you press Enter, to OpenStreetMap's public
+[Nominatim](https://operations.osmfoundation.org/policies/nominatim/) service through the API,
+which caches results and sends at most one request per second. Set `GEOCODER_ENABLED=false`
+to keep search fully local. For a public deployment, set `GEOCODER_USER_AGENT` to identify
+your deployment, and review the usage policy: heavy use needs another provider. The same
+applies to the public map tiles.
+
+### How the web app reaches the API
+
+The browser only talks to the web app, which forwards `/api/v1` to `API_URL` (default
+`http://localhost:4000`), so the session cookie stays on one site. `API_URL` is read when the
+web app is **built**.
 
 ## API
 
 All paths start with `/api/v1`. "Login" means a session cookie is required.
 
-| Method | Path                                            | Access                                      | Purpose                                                   |
-| ------ | ----------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
-| GET    | `/health`                                       | public                                      | Liveness and database check (503 if the database is down) |
-| GET    | `/graph/bounds`                                 | public                                      | Node and edge counts, bounding box                        |
-| GET    | `/graph/nearest?lat=&lng=`                      | public                                      | Snap a point to the nearest node                          |
-| POST   | `/route`                                        | public                                      | Run one algorithm                                         |
-| POST   | `/route/compare`                                | public                                      | Run all five algorithms on the same query                 |
-| GET    | `/route/:id/trace?algorithm=`                   | owner, admin; public for anonymous searches | Explored nodes of a saved run                             |
-| GET    | `/traffic?bbox=&time=&limit=`                   | public                                      | Congestion and incidents on roads in view                 |
-| POST   | `/auth/register`, `/auth/login`, `/auth/logout` | public                                      | Accounts and sessions                                     |
-| GET    | `/auth/me`                                      | login                                       | The signed-in user                                        |
-| GET    | `/incidents`, `/incidents/:id`                  | public                                      | Current incidents (the reporter is never shown)           |
-| POST   | `/incidents`                                    | login                                       | Report a closure, accident or roadwork                    |
-| DELETE | `/incidents/:id`                                | reporter or admin                           | Resolve an incident                                       |
+| Method    | Path                                            | Access                                      | Purpose                                                   |
+| --------- | ----------------------------------------------- | ------------------------------------------- | --------------------------------------------------------- |
+| GET       | `/health`                                       | public                                      | Liveness and database check (503 if the database is down) |
+| GET       | `/graph/bounds`                                 | public                                      | Node and edge counts, bounding box                        |
+| GET       | `/graph/nearest?lat=&lng=`                      | public                                      | Snap a point to the nearest node                          |
+| POST      | `/route`                                        | public                                      | Run one algorithm                                         |
+| POST      | `/route/compare`                                | public                                      | Run all five algorithms on the same query                 |
+| GET       | `/route/:id/trace?algorithm=`                   | owner, admin; public for anonymous searches | Explored nodes of a saved run                             |
+| GET       | `/traffic?bbox=&time=&limit=`                   | public                                      | Congestion and incidents on roads in view                 |
+| POST      | `/auth/register`, `/auth/login`, `/auth/logout` | public                                      | Accounts and sessions                                     |
+| GET       | `/auth/me`                                      | login                                       | The signed-in user                                        |
+| GET       | `/incidents`, `/incidents/:id`                  | public                                      | Current incidents (the reporter is never shown)           |
+| POST      | `/incidents`                                    | login                                       | Report a closure, accident or roadwork                    |
+| DELETE    | `/incidents/:id`                                | reporter or admin                           | Resolve an incident                                       |
+| GET       | `/graph/nodes/:id/actions?time=`                | public                                      | A node's outgoing roads and which are closed              |
+| GET       | `/search/streets?q=`, `/search/places?q=`       | public                                      | Street suggestions; landmark search                       |
+| GET, POST | `/saved-routes`                                 | login                                       | List and save routes (at most 100)                        |
+| DELETE    | `/saved-routes/:id`                             | owner                                       | Delete a saved route                                      |
+| GET       | `/history?limit=&offset=`                       | login                                       | Your searches, newest first                               |
 
 Errors use the shape `{ "error": { "code": "...", "message": "..." } }`. Request and
 response schemas are in `packages/shared/src`.
@@ -286,7 +344,8 @@ when nearly all roads change at once. It does not delay routing, which reads fro
 
 ```
 apps/api/               Express API; Drizzle schema and migrations
-apps/web/               Next.js app
+apps/web/               Next.js app (pages, components, browser logic in src/lib)
+e2e/                    Playwright tests
 packages/routing-core/  Pure TypeScript, no I/O: graph, cost, heuristic, search algorithms
 packages/shared/        Zod schemas and shared types
 scripts/                OSM import and database seed

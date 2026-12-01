@@ -165,6 +165,9 @@ Startup: the API loads nodes and edges into an in-memory adjacency list (cached)
 | GET/DELETE | `/incidents`, `/incidents/:id` | List (public, reporter hidden) / resolve (admin or owner) |
 | GET/POST/DELETE | `/saved-routes` | Saved routes (auth) |
 | GET | `/history` | User's past queries (auth) |
+| GET | `/graph/nodes/:id/actions?time=` | The outgoing edges of a node and which are closed (Problem Formulation panel) |
+| GET | `/search/streets?q=` | Street names in the imported graph (suggestions while typing) |
+| GET | `/search/places?q=` | Landmarks through OpenStreetMap Nominatim: only on Enter, cached, at most 1 request/second, can be switched off |
 | GET | `/admin/stats` | Usage and algorithm stats (admin) |
 | POST | `/admin/traffic/simulate` | Force a traffic scenario (admin) |
 | GET | `/health` | Liveness and DB check |
@@ -292,7 +295,7 @@ Requirements: a goal test on node expansion in every algorithm, a binary-heap pr
 | CI/CD | GitHub Actions, plus platform Git auto-deploy from `main` |
 | Containers | Dockerfiles for api and web; `docker-compose.prod.yml` for a full local production run |
 
-Steps: (1) push to GitHub with `.env.example`, no secrets; (2) create the Neon project; (3) from your machine run `db:migrate`, `import:osm`, `seed` against the Neon direct URL; (4) deploy the API with `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production`, health check `/api/v1/health`; (5) deploy the web app with `NEXT_PUBLIC_API_URL`; (6) set `CORS_ORIGIN` to the final Vercel URL and test end to end.
+Steps: (1) push to GitHub with `.env.example`, no secrets; (2) create the Neon project; (3) from your machine run `db:migrate`, `import:osm`, `seed` against the Neon direct URL; (4) deploy the API with `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production`, health check `/api/v1/health`; (5) deploy the web app with `API_URL` (the API origin; it is read at build time and `/api/v1` is proxied through the web app); (6) set `CORS_ORIGIN` to the final Vercel URL and test end to end.
 
 Gotchas:
 - **Cookies across domains:** proxy API calls through Next.js `rewrites` so requests look same-origin, or use subdomains of one custom domain. Otherwise cookies need `SameSite=None; Secure`.
@@ -306,5 +309,5 @@ Gotchas:
 - [x] Phase 1: Foundation and road data
 - [x] Phase 2: Routing core and route API
 - [x] Phase 3: Traffic engine and incidents
-- [ ] Phase 4: Frontend
+- [x] Phase 4: Frontend
 - [ ] Phase 5: Production hardening and delivery
