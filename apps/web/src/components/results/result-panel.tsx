@@ -23,6 +23,8 @@ export interface RouteRun {
   mode: RouteMode;
   departureTime: string;
   trafficSource: 'live' | 'forecast';
+  /** The server reused an identical recent search. */
+  cached: boolean;
   results: RouteResult[];
 }
 
@@ -156,6 +158,12 @@ export function ResultPanel({
         </div>
       ) : (
         <NoRoute result={result} />
+      )}
+
+      {run.cached && (
+        <p className="text-sm text-muted-foreground">
+          Same search as a moment ago, so the saved result and its runtime are shown.
+        </p>
       )}
 
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">

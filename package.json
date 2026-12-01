@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "workspaces": [
     "apps/*",
@@ -24,7 +24,13 @@
     "typecheck": "npm run typecheck --workspaces --if-present && tsc -p e2e/tsconfig.json",
     "test:coverage": "vitest run --coverage",
     "test:integration": "vitest run --config vitest.integration.config.ts",
-    "test:e2e": "playwright test -c e2e/playwright.config.ts"
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "build": "npm run build:api && npm run build:web",
+    "build:api": "npm run build -w @trf/api",
+    "build:web": "npm run build -w @trf/web",
+    "start:api": "npm run start -w @trf/api",
+    "start:web": "npm run start -w @trf/web",
+    "db:migrate:prod": "npm run db:migrate:prod -w @trf/api"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -42,5 +48,10 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
   }
 }

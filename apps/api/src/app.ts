@@ -42,6 +42,8 @@ export interface AppDependencies
   rateLimits: RateLimitSettings | false;
   /** How many proxies in front of the API may be trusted for the client address. */
   trustProxy: number;
+  /** Lets the web server name its visitor; see client-address.ts. */
+  proxySecret?: string | undefined;
 }
 
 const REQUEST_ID_PATTERN = /^[\w-]{1,64}$/;
@@ -50,7 +52,7 @@ export function createApp(deps: AppDependencies): Express {
   const app = express();
   app.set('trust proxy', deps.trustProxy);
   const tracing = httpTracing();
-  const limits = createRateLimiters(deps.rateLimits);
+  const limits = createRateLimiters(deps.rateLimits, deps.proxySecret);
 
   app.use(tracing.begin);
   app.use(

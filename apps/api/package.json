@@ -10,10 +10,12 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts",
+    "start": "node --enable-source-maps dist/server.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/db/migrate.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "node build.mjs",
+    "db:migrate:prod": "node --enable-source-maps dist/migrate.js"
   },
   "dependencies": {
     "@node-rs/argon2": "^2.2.2",

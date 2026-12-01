@@ -4,7 +4,7 @@ import { CONGESTION_LEVELS, type TrafficResponse } from '@trf/shared';
 import { useTheme } from 'next-themes';
 import { useState, useSyncExternalStore } from 'react';
 import { Switch } from '@/components/ui/switch';
-import { CONGESTION_NAMES, formatClock } from '@/lib/format';
+import { CONGESTION_NAMES, formatClock, SCENARIO_NAMES } from '@/lib/format';
 import { CONGESTION_WEIGHTS, MAP_PALETTES } from './palette';
 
 const WIDE = '(min-width: 640px)';
@@ -93,6 +93,11 @@ export function TrafficLegend({
                 Incident
               </li>
             </ul>
+          )}
+          {traffic?.scenario && (
+            <p className="mt-1.5 rounded bg-marking px-1.5 py-1 text-xs font-bold text-marking-foreground">
+              Simulated: {SCENARIO_NAMES[traffic.scenario].toLowerCase()}
+            </p>
           )}
           <p
             className={`mt-1.5 text-xs leading-snug text-muted-foreground ${showKey || error ? '' : 'sr-only'}`}

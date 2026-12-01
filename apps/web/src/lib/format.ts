@@ -1,4 +1,4 @@
-import type { Algorithm, CongestionLevel, RouteMode } from '@trf/shared';
+import type { Algorithm, CongestionLevel, RouteMode, TrafficScenario } from '@trf/shared';
 
 export const ALGORITHM_NAMES: Record<Algorithm, string> = {
   bfs: 'BFS',
@@ -19,6 +19,13 @@ export const ALGORITHM_SUMMARIES: Record<Algorithm, string> = {
 export const MODE_NAMES: Record<RouteMode, string> = {
   fastest: 'Fastest',
   shortest: 'Shortest',
+};
+
+export const SCENARIO_NAMES: Record<TrafficScenario, string> = {
+  normal: 'Normal traffic',
+  rush_hour: 'Rush hour',
+  major_event: 'Major event',
+  night: 'Night',
 };
 
 export const CONGESTION_NAMES: Record<CongestionLevel, string> = {

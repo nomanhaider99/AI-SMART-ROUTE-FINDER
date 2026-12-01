@@ -4,6 +4,8 @@
  * is validated against the shared schema, so a mismatch fails loudly.
  */
 import {
+  adminIncidentListResponseSchema,
+  adminStatsResponseSchema,
   apiErrorSchema,
   compareResponseSchema,
   graphBoundsResponseSchema,
@@ -18,7 +20,9 @@ import {
   snappedPointSchema,
   traceResponseSchema,
   trafficResponseSchema,
+  trafficScenarioResponseSchema,
   userResponseSchema,
+  type SimulateTrafficRequest,
   type Algorithm,
   type BoundingBoxInput,
   type CreateIncidentRequest,
@@ -160,6 +164,15 @@ export const api = {
   deleteSavedRoute: async (id: number) => {
     await send(`/saved-routes/${id}`, { method: 'DELETE' });
   },
+
+  adminStats: (signal?: AbortSignal) =>
+    request('/admin/stats', adminStatsResponseSchema, { signal }),
+  adminIncidents: (signal?: AbortSignal) =>
+    request('/admin/incidents', adminIncidentListResponseSchema, { signal }),
+  adminTraffic: (signal?: AbortSignal) =>
+    request('/admin/traffic', trafficScenarioResponseSchema, { signal }),
+  simulateTraffic: (body: SimulateTrafficRequest) =>
+    request('/admin/traffic/simulate', trafficScenarioResponseSchema, { method: 'POST', body }),
 
   history: (offset: number, limit = 20, signal?: AbortSignal) =>
     request(`/history${query({ limit, offset })}`, historyResponseSchema, { signal }),

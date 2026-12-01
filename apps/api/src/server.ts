@@ -31,9 +31,20 @@ const stopTracing = startTracing(env.OTEL_SERVICE_NAME, traceExporter);
 
 const logger = pino({
   level: env.LOG_LEVEL,
-  redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
+  redact: [
+    'req.headers.authorization',
+    'req.headers.cookie',
+    'req.headers["x-proxy-secret"]',
+    'res.headers["set-cookie"]',
+  ],
   ...(env.NODE_ENV === 'development' ? { transport: { target: 'pino-pretty' } } : {}),
 });
+
+if (env.NODE_ENV === 'production' && !env.PROXY_SECRET) {
+  logger.warn(
+    'PROXY_SECRET is not set: every visitor arriving through the web proxy shares one rate limit',
+  );
+}
 
 const database = createDatabase(env.DATABASE_URL, (error) => {
   // pg attaches the whole client (user, host, cancel key) to this error; log only the message.
@@ -98,6 +109,7 @@ const app = createApp({
   adminRepository: createAdminRepository(database.db),
   rateLimits: env.RATE_LIMIT_ENABLED ? DEFAULT_RATE_LIMITS : false,
   trustProxy: env.TRUST_PROXY,
+  proxySecret: env.PROXY_SECRET,
   dfsMaxExpansions: env.DFS_MAX_EXPANSIONS,
   trafficService,
   incidentService,

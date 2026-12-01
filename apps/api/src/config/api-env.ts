@@ -26,6 +26,8 @@ const envShape = databaseEnvSchema.extend({
   GEOCODER_USER_AGENT: z.string().min(5).default('road-route-finder-app/0.1'),
   /** Reverse proxies in front of the API (the web proxy, the host's load balancer). */
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  /** Shared with the web server, so it can say who its visitor is. */
+  PROXY_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
   /** Only development and test may switch limits off (load tests). */
   RATE_LIMIT_ENABLED: z.stringbool().default(true),
   /** Identical searches are reused for this long. 0 disables. */

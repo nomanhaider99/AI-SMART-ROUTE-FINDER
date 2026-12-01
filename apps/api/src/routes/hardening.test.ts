@@ -123,6 +123,48 @@ describe('rate limiting', () => {
     expect((await report(second)).status).toBe(201);
   });
 
+  describe('visitors named by the web server', () => {
+    const secret = 'a-shared-secret-of-at-least-32-characters';
+    const one = { limit: 1, windowMs: 60_000 };
+    const build = (proxySecret: string | undefined) =>
+      createTestApp({
+        graph: city,
+        overrides: { rateLimits: tiny({ general: one }), proxySecret },
+      }).app;
+    const visit = (app: ReturnType<typeof build>, headers: Record<string, string>) =>
+      request(app).get('/api/v1/graph/bounds').set(headers);
+
+    it('gives each visitor their own limit when the secret matches', async () => {
+      const app = build(secret);
+      const from = (ip: string) => visit(app, { 'x-proxy-secret': secret, 'x-client-ip': ip });
+      expect((await from('203.0.113.1')).status).toBe(200);
+      expect((await from('203.0.113.2')).status).toBe(200);
+      expect((await from('203.0.113.1')).status).toBe(429);
+    });
+
+    it.each([
+      ['no secret', {}],
+      ['a wrong secret', { 'x-proxy-secret': 'wrong-secret-wrong-secret-wrong-secret' }],
+      ['not an IP address', { 'x-proxy-secret': secret, 'x-client-ip': 'anyone-else' }],
+    ])('ignores a claimed address with %s', async (_label, extra) => {
+      const app = build(secret);
+      expect((await visit(app, {})).status).toBe(200);
+      const spoof = await visit(app, { 'x-client-ip': '203.0.113.50', ...extra });
+      expect(spoof.status).toBe(429);
+    });
+
+    it('ignores every claim when no secret is configured', async () => {
+      const app = build(undefined);
+      await visit(app, {});
+      const spoof = await visit(app, {
+        'x-client-ip': '203.0.113.50',
+        'x-proxy-secret': secret,
+        'x-forwarded-for': '203.0.113.51',
+      });
+      expect(spoof.status).toBe(429);
+    });
+  });
+
   it('never limits health checks', async () => {
     const { app } = limited({ general: { limit: 1, windowMs: 60_000 } });
     await request(app).get('/api/v1/graph/bounds');

@@ -8,6 +8,7 @@ import type { ApiError } from '@trf/shared';
 import type { Request, RequestHandler } from 'express';
 import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
+import { clientAddress } from './client-address';
 
 export interface Limit {
   limit: number;
@@ -36,10 +37,12 @@ export type RateLimiters = Record<keyof RateLimitSettings, RequestHandler>;
 
 const emailSchema = z.object({ email: z.string().trim().toLowerCase().min(1).max(254) });
 
-const byAddress = (req: Request) => ipKeyGenerator(req.ip ?? '');
-
 /** `false` turns limiting off (tests and local load testing only). */
-export function createRateLimiters(settings: RateLimitSettings | false): RateLimiters {
+export function createRateLimiters(
+  settings: RateLimitSettings | false,
+  proxySecret?: string,
+): RateLimiters {
+  const byAddress = (req: Request) => ipKeyGenerator(clientAddress(req, proxySecret));
   const build = (
     name: keyof RateLimitSettings,
     extra: { key?: (req: Request) => string; failuresOnly?: boolean } = {},

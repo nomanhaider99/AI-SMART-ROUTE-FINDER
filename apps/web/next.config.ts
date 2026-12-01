@@ -10,12 +10,29 @@ function apiUrl(): string {
   const envFile = `${repoRoot}.env`;
   const fromFile = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')).API_URL : '';
   // Empty values count as unset.
-  const value =
-    [process.env.API_URL, fromFile].find((candidate) => candidate) ?? 'http://localhost:4000';
-  return new URL(value).origin;
+  const value = [process.env.API_URL, fromFile].find((candidate) => candidate);
+  // A hosted build without it would quietly proxy to localhost.
+  if (!value && process.env.VERCEL) {
+    throw new Error("Set API_URL to the API's origin in the Vercel project settings.");
+  }
+  return new URL(value ?? 'http://localhost:4000').origin;
 }
 
+const SECURITY_HEADERS = [
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  // Map tile servers require a Referer; only the origin is shared.
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+  {
+    key: 'Content-Security-Policy',
+    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  },
+];
+
 const nextConfig: NextConfig = {
+  headers: () => Promise.resolve([{ source: '/:path*', headers: SECURITY_HEADERS }]),
   // The repo's agent instructions live in the root CLAUDE.md; do not generate AGENTS.md.
   agentRules: false,
   turbopack: { root: repoRoot },

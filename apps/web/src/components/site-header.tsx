@@ -51,7 +51,10 @@ export function SiteHeader() {
 
         <nav aria-label="Main" className="order-3 w-full sm:order-none sm:w-auto">
           <ul className="flex gap-1">
-            {LINKS.filter((link) => !link.signedIn || user).map(({ href, label }) => (
+            {[
+              ...LINKS.filter((link) => !link.signedIn || user),
+              ...(user?.role === 'admin' ? [{ href: '/admin', label: 'Admin' }] : []),
+            ].map(({ href, label }) => (
               <li key={href}>
                 <Link
                   href={href}
