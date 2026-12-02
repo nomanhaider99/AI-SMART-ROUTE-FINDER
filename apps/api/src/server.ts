@@ -137,6 +137,12 @@ const server = app.listen(port, (error) => {
   void runTrafficJob();
 });
 
+// Node closes idle connections after 5 seconds. A proxy in front (the web app, the
+// host's load balancer) keeps them longer, and a request sent just as the API closes one
+// fails with ECONNRESET. Outlasting the proxies' timeouts avoids that.
+server.keepAliveTimeout = 65_000;
+server.headersTimeout = 66_000;
+
 const trafficSchedule = cron.schedule(`*/${env.TRAFFIC_TICK_MINUTES} * * * *`, runTrafficJob, {
   noOverlap: true,
 });

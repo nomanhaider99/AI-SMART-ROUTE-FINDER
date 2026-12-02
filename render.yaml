@@ -1,0 +1,38 @@
+# Optional Render blueprint for the API. See docs/DEPLOYMENT.md.
+# Values marked `sync: false` are typed into the Render dashboard, never committed.
+services:
+  - type: web
+    name: route-finder-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /api/v1/health
+    # The API keeps traffic, caches and rate limits in memory.
+    numInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      # Needed to fit a 512 MB instance; see docs/PERFORMANCE.md for the cost.
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=300
+      - key: TRUST_PROXY
+        value: '1'
+      - key: TRACE_RETENTION_DAYS
+        value: '1'
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PROXY_SECRET
+        sync: false
+      - key: GEOCODER_USER_AGENT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_ENDPOINT
+        sync: false
+      - key: OTEL_EXPORTER_OTLP_HEADERS
+        sync: false

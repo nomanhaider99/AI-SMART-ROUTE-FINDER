@@ -5,13 +5,14 @@
 import { fileURLToPath } from 'node:url';
 import { sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { hashPassword } from '../apps/api/src/auth/password';
 import { databaseEnvSchema, loadEnv } from '../apps/api/src/config/load-env';
 import { createDatabase } from '../apps/api/src/db/client';
-import { trafficProfiles } from '../apps/api/src/db/schema';
+import { trafficProfiles, users } from '../apps/api/src/db/schema';
 import { saveRoadGraph } from '../scripts/lib/save-graph';
 import { buildTrafficProfiles } from '../scripts/lib/traffic-profiles';
 import { fixtureGraph } from './fixture';
-import { API_PORT, E2E_DATABASE, e2eDatabaseUrl, WEB_URL } from './settings';
+import { API_PORT, E2E_ADMIN, E2E_DATABASE, e2eDatabaseUrl, WEB_URL } from './settings';
 
 const developmentUrl = loadEnv(databaseEnvSchema).DATABASE_URL;
 const testUrl = e2eDatabaseUrl(developmentUrl);
@@ -35,6 +36,11 @@ await migrate(handle.db, {
 });
 await saveRoadGraph(handle.db, fixtureGraph(), true);
 await handle.db.insert(trafficProfiles).values(buildTrafficProfiles());
+await handle.db.insert(users).values({
+  email: E2E_ADMIN.email,
+  passwordHash: await hashPassword(E2E_ADMIN.password),
+  role: 'admin',
+});
 await handle.close();
 
 Object.assign(process.env, {

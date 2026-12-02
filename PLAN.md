@@ -137,11 +137,11 @@ Haversine distance to goal divided by the max speed on the network. This is admi
 | `edges` | id, from_node (FK), to_node (FK), length_m, road_type, speed_limit_kmh, name, one_way, geometry (jsonb or text polyline) |
 | `traffic_profiles` | id, road_type, hour_of_day, multiplier |
 | `edge_traffic` | edge_id (PK/FK), level, multiplier, updated_at |
-| `traffic_state` | single row: id (= 1), provider, updated_at (when live traffic was last computed) |
+| `traffic_state` | single row: id (= 1), provider, updated_at (when live traffic was last computed), scenario and scenario_until (an admin-forced scenario) |
 | `incidents` | id, edge_id (FK), type (closure/accident/roadwork), both_directions (default true), reported_by (FK), starts_at, ends_at, active |
 | `route_queries` | id, user_id (nullable), start_node, end_node, algorithm, mode, departure_time, created_at |
 | `algorithm_runs` | id, query_id (FK), algorithm, found, stop_reason, path_cost, distance_m, nodes_expanded, max_frontier, runtime_ms, path (jsonb), path_edge_ids (jsonb), explored_order (jsonb) |
-| `saved_routes` | id, user_id (FK), name, start (lat/lng), end (lat/lng), preferred_algorithm, mode |
+| `saved_routes` | id, user_id (FK), name, start (lat/lng), end (lat/lng), preferred_algorithm, mode. Index on `user_id` |
 
 Indexes: `edges(from_node)`, `edges(to_node)`, `nodes(lat, lng)`, `incidents(active, edge_id)`, `route_queries(user_id, created_at)`.
 
@@ -168,9 +168,11 @@ Startup: the API loads nodes and edges into an in-memory adjacency list (cached)
 | GET | `/graph/nodes/:id/actions?time=` | The outgoing edges of a node and which are closed (Problem Formulation panel) |
 | GET | `/search/streets?q=` | Street names in the imported graph (suggestions while typing) |
 | GET | `/search/places?q=` | Landmarks through OpenStreetMap Nominatim: only on Enter, cached, at most 1 request/second, can be switched off |
-| GET | `/admin/stats` | Usage and algorithm stats (admin) |
-| POST | `/admin/traffic/simulate` | Force a traffic scenario (admin) |
-| GET | `/health` | Liveness and DB check |
+| GET | `/admin/stats` | Usage totals and per-algorithm averages (admin) |
+| GET | `/admin/incidents` | Incidents with reporters, for moderation (admin) |
+| GET | `/admin/traffic` | The traffic scenario in force (admin) |
+| POST | `/admin/traffic/simulate` | Force `rush_hour`, `major_event` or `night` on live traffic for 5 to 240 minutes, or `normal` (admin) |
+| GET | `/health` | Liveness: database reachable and road graph loaded (503 otherwise); never rate limited |
 
 All inputs validated with Zod, consistent error shape `{ error: { code, message } }`.
 
@@ -263,10 +265,11 @@ Requirements: a goal test on node expansion in every algorithm, a binary-heap pr
 - Performance: graph cache warmup, response caching for repeated queries, DB indexes verified with EXPLAIN, a basic load test.
 - Observability and tracing: structured logging (pino), request IDs, error handler, `/health`, and OpenTelemetry tracing (spans for HTTP request, graph cache lookup, each algorithm run, and DB queries) exported to the console locally and to a free backend (e.g., Grafana Cloud) in production.
 - Testing: coverage gate on `routing-core` (>90%), API tests, 3 to 5 Playwright flows.
-- CI: GitHub Actions (lint, typecheck, test, build). Dockerfiles for api and web.
+- CI: GitHub Actions (lint, typecheck, test with the coverage gate, build, dependency audit; plus database and browser tests against a Postgres service). The apps are built natively with npm scripts (`build:api`, `start:api`, `build:web`, `start:web`); there are no Dockerfiles.
 - Deployment: Neon (DB), api on Render/Railway/Fly, web on Vercel; env docs.
 - Docs: README (setup, architecture diagram), API docs (OpenAPI), and a `docs/REPORT.md` for the university: problem statement, the full Problem Formulation (section 1A: state space, actions, transition model, goal test, path cost, heuristic, PEAS and environment properties), algorithm explanations, complexity table, experiment results (algorithm comparison on 20 sample queries), screenshots, limitations (including ignored turn restrictions) and future work.
-- **Done when:** the live URL works, CI is green, and the report is ready.
+- Safeguards added during Phase 5: an origin check on browser writes; a shared secret (`PROXY_SECRET`) so the web server can tell the API who a visitor is, because Next.js does not forward client addresses and a spoofed `X-Forwarded-For` otherwise evaded rate limits; a result cache bounded by size; removal of old search traces (`TRACE_RETENTION_DAYS`).
+- **Done when:** the live URL works, CI is green, and the report is ready. _Status: CI, the production build and the report are done and verified locally. The live deployment needs the owner's Neon, Render and Vercel accounts; follow `docs/DEPLOYMENT.md`._
 
 ---
 
@@ -293,7 +296,7 @@ Requirements: a goal test on node expansion in every algorithm, a binary-heap pr
 | API | Render (or Railway / Fly.io), a long-running Node server (it holds the graph in memory and runs the traffic job) |
 | Frontend | Vercel, root directory `apps/web` |
 | CI/CD | GitHub Actions, plus platform Git auto-deploy from `main` |
-| Containers | Dockerfiles for api and web; `docker-compose.prod.yml` for a full local production run |
+| Build and start | Native npm scripts: `npm run build` then `npm run start:api` and `npm run start:web`. No Dockerfiles; Docker Compose runs only the local Postgres |
 
 Steps: (1) push to GitHub with `.env.example`, no secrets; (2) create the Neon project; (3) from your machine run `db:migrate`, `import:osm`, `seed` against the Neon direct URL; (4) deploy the API with `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN`, `NODE_ENV=production`, health check `/api/v1/health`; (5) deploy the web app with `API_URL` (the API origin; it is read at build time and `/api/v1` is proxied through the web app); (6) set `CORS_ORIGIN` to the final Vercel URL and test end to end.
 
@@ -310,4 +313,4 @@ Gotchas:
 - [x] Phase 2: Routing core and route API
 - [x] Phase 3: Traffic engine and incidents
 - [x] Phase 4: Frontend
-- [ ] Phase 5: Production hardening and delivery
+- [x] Phase 5: Production hardening and delivery

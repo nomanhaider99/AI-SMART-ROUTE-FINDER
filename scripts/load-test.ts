@@ -91,12 +91,13 @@ async function check(): Promise<void> {
 
 /** How long a trivial request waits while searches keep the main thread busy. */
 async function probeDuring(work: Promise<unknown>): Promise<number> {
-  let finished = false;
+  // An object, because a callback changes it while the loop is waiting.
+  const state = { finished: false };
   void Promise.resolve(work).finally(() => {
-    finished = true;
+    state.finished = true;
   });
   let worst = 0;
-  while (!finished) {
+  while (!state.finished) {
     const started = performance.now();
     await fetch(`${base}/graph/nearest?lat=24.86&lng=67.01`);
     worst = Math.max(worst, performance.now() - started);

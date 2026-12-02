@@ -312,7 +312,7 @@
      "nodes": 61758,
      "maxFrontier": 1551,
      "edges": 107,
-     "runtimeMs": 99.51400000000012
+     "runtimeMs": 95.73580000000038
     },
     "dfs": {
      "found": true,
@@ -322,7 +322,7 @@
      "nodes": 60909,
      "maxFrontier": 4164,
      "edges": 6771,
-     "runtimeMs": 52.07079999999951
+     "runtimeMs": 54.1896999999999
     },
     "ucs": {
      "found": true,
@@ -332,7 +332,7 @@
      "nodes": 56901,
      "maxFrontier": 683,
      "edges": 147,
-     "runtimeMs": 98.29070000000047
+     "runtimeMs": 97.49659999999949
     },
     "greedy": {
      "found": true,
@@ -342,7 +342,7 @@
      "nodes": 318,
      "maxFrontier": 163,
      "edges": 188,
-     "runtimeMs": 0.5180999999993219
+     "runtimeMs": 0.4697999999998501
     },
     "astar": {
      "found": true,
@@ -352,7 +352,7 @@
      "nodes": 43379,
      "maxFrontier": 660,
      "edges": 147,
-     "runtimeMs": 96.89050000000134
+     "runtimeMs": 93.13580000000002
     }
    },
    {
@@ -364,7 +364,7 @@
      "nodes": 51045,
      "maxFrontier": 802,
      "edges": 118,
-     "runtimeMs": 69.97439999999915
+     "runtimeMs": 65.36689999999999
     },
     "dfs": {
      "found": true,
@@ -374,7 +374,7 @@
      "nodes": 11573,
      "maxFrontier": 2225,
      "edges": 5115,
-     "runtimeMs": 10.939300000000003
+     "runtimeMs": 11.357899999999972
     },
     "ucs": {
      "found": true,
@@ -384,7 +384,7 @@
      "nodes": 53157,
      "maxFrontier": 459,
      "edges": 171,
-     "runtimeMs": 89.07079999999951
+     "runtimeMs": 84.32899999999972
     },
     "greedy": {
      "found": true,
@@ -394,7 +394,7 @@
      "nodes": 1971,
      "maxFrontier": 152,
      "edges": 211,
-     "runtimeMs": 2.86620000000039
+     "runtimeMs": 3.155899999999747
     },
     "astar": {
      "found": true,
@@ -404,7 +404,7 @@
      "nodes": 45991,
      "maxFrontier": 410,
      "edges": 171,
-     "runtimeMs": 91.55709999999999
+     "runtimeMs": 93.21259999999984
     }
    },
    {
@@ -416,7 +416,7 @@
      "nodes": 36479,
      "maxFrontier": 965,
      "edges": 100,
-     "runtimeMs": 49.1906999999992
+     "runtimeMs": 51.434000000001106
     },
     "dfs": {
      "found": true,
@@ -426,7 +426,7 @@
      "nodes": 22639,
      "maxFrontier": 4408,
      "edges": 8194,
-     "runtimeMs": 24.12120000000141
+     "runtimeMs": 21.717200000000958
     },
     "ucs": {
      "found": true,
@@ -436,7 +436,7 @@
      "nodes": 28464,
      "maxFrontier": 407,
      "edges": 185,
-     "runtimeMs": 40.56500000000051
+     "runtimeMs": 39.17609999999877
     },
     "greedy": {
      "found": true,
@@ -446,7 +446,7 @@
      "nodes": 232,
      "maxFrontier": 164,
      "edges": 167,
-     "runtimeMs": 0.35099999999874854
+     "runtimeMs": 0.5593000000008033
     },
     "astar": {
      "found": true,
@@ -456,7 +456,7 @@
      "nodes": 24346,
      "maxFrontier": 409,
      "edges": 185,
-     "runtimeMs": 58.69880000000012
+     "runtimeMs": 42.96060000000034
     }
    },
    {
@@ -468,7 +468,7 @@
      "nodes": 8379,
      "maxFrontier": 348,
      "edges": 74,
-     "runtimeMs": 10.790100000000166
+     "runtimeMs": 8.453199999999924
     },
     "dfs": {
      "found": true,
@@ -478,7 +478,7 @@
      "nodes": 907,
      "maxFrontier": 360,
      "edges": 663,
-     "runtimeMs": 0.6294999999990978
+     "runtimeMs": 1.222700000000259
     },
     "ucs": {
      "found": true,
@@ -488,7 +488,7 @@
      "nodes": 11835,
      "maxFrontier": 255,
      "edges": 122,
-     "runtimeMs": 14.239299999999275
+     "runtimeMs": 14.430700000000797
     },
     "greedy": {
      "found": true,
@@ -498,7 +498,7 @@
      "nodes": 198,
      "maxFrontier": 163,
      "edges": 163,
-     "runtimeMs": 0.3462999999992462
+     "runtimeMs": 0.36009999999987485
     },
     "astar": {
      "found": true,
@@ -508,7 +508,7 @@
      "nodes": 9877,
      "maxFrontier": 224,
      "edges": 122,
-     "runtimeMs": 15.31710000000021
+     "runtimeMs": 17.052700000000186
     }
    },
    {
@@ -520,7 +520,7 @@
      "nodes": 13141,
      "maxFrontier": 415,
      "edges": 83,
-     "runtimeMs": 12.670400000000882
+     "runtimeMs": 13.635700000000725
     },
     "dfs": {
      "found": true,
@@ -530,7 +530,7 @@
      "nodes": 56413,
      "maxFrontier": 4819,
      "edges": 5286,
-     "runtimeMs": 47.99649999999929
+     "runtimeMs": 56.875700000000506
     },
     "ucs": {
      "found": true,
@@ -540,7 +540,7 @@
      "nodes": 19618,
      "maxFrontier": 231,
      "edges": 122,
-     "runtimeMs": 24.793899999998757
+     "runtimeMs": 32.210399999999936
     },
     "greedy": {
      "found": true,
@@ -550,7 +550,7 @@
      "nodes": 209,
      "maxFrontier": 176,
      "edges": 171,
-     "runtimeMs": 0.5061999999998079
+     "runtimeMs": 0.31199999999989814
     },
     "astar": {
      "found": true,
@@ -560,7 +560,7 @@
      "nodes": 18211,
      "maxFrontier": 211,
      "edges": 122,
-     "runtimeMs": 29.561799999999494
+     "runtimeMs": 30.207300000000032
     }
    },
    {
@@ -572,7 +572,7 @@
      "nodes": 14634,
      "maxFrontier": 1083,
      "edges": 50,
-     "runtimeMs": 17.030099999999948
+     "runtimeMs": 16.9895000000015
     },
     "dfs": {
      "found": true,
@@ -582,7 +582,7 @@
      "nodes": 23978,
      "maxFrontier": 4261,
      "edges": 9174,
-     "runtimeMs": 23.435699999999997
+     "runtimeMs": 23.794299999999566
     },
     "ucs": {
      "found": true,
@@ -592,7 +592,7 @@
      "nodes": 27508,
      "maxFrontier": 423,
      "edges": 54,
-     "runtimeMs": 41.51720000000023
+     "runtimeMs": 43.78489999999874
     },
     "greedy": {
      "found": true,
@@ -602,7 +602,7 @@
      "nodes": 271,
      "maxFrontier": 202,
      "edges": 215,
-     "runtimeMs": 0.40970000000015716
+     "runtimeMs": 0.5488000000004831
     },
     "astar": {
      "found": true,
@@ -612,7 +612,7 @@
      "nodes": 18886,
      "maxFrontier": 665,
      "edges": 54,
-     "runtimeMs": 37.324399999999514
+     "runtimeMs": 37.37089999999989
     }
    },
    {
@@ -624,7 +624,7 @@
      "nodes": 23670,
      "maxFrontier": 926,
      "edges": 60,
-     "runtimeMs": 29.256399999998393
+     "runtimeMs": 29.08349999999882
     },
     "dfs": {
      "found": true,
@@ -634,7 +634,7 @@
      "nodes": 5750,
      "maxFrontier": 1530,
      "edges": 3497,
-     "runtimeMs": 5.908600000000661
+     "runtimeMs": 6.372300000000905
     },
     "ucs": {
      "found": true,
@@ -644,7 +644,7 @@
      "nodes": 28201,
      "maxFrontier": 537,
      "edges": 148,
-     "runtimeMs": 41.714200000000346
+     "runtimeMs": 44.483399999999165
     },
     "greedy": {
      "found": true,
@@ -654,7 +654,7 @@
      "nodes": 152,
      "maxFrontier": 134,
      "edges": 141,
-     "runtimeMs": 0.31630000000041036
+     "runtimeMs": 0.24110000000109721
     },
     "astar": {
      "found": true,
@@ -664,7 +664,7 @@
      "nodes": 19794,
      "maxFrontier": 493,
      "edges": 148,
-     "runtimeMs": 34.90639999999985
+     "runtimeMs": 34.06000000000131
     }
    },
    {
@@ -676,7 +676,7 @@
      "nodes": 10116,
      "maxFrontier": 485,
      "edges": 45,
-     "runtimeMs": 13.124400000000605
+     "runtimeMs": 10.701399999999921
     },
     "dfs": {
      "found": true,
@@ -686,7 +686,7 @@
      "nodes": 42283,
      "maxFrontier": 4436,
      "edges": 10346,
-     "runtimeMs": 46.35659999999916
+     "runtimeMs": 40.62960000000021
     },
     "ucs": {
      "found": true,
@@ -696,7 +696,7 @@
      "nodes": 20361,
      "maxFrontier": 330,
      "edges": 66,
-     "runtimeMs": 41.60479999999916
+     "runtimeMs": 41.76330000000053
     },
     "greedy": {
      "found": true,
@@ -706,7 +706,7 @@
      "nodes": 542,
      "maxFrontier": 86,
      "edges": 96,
-     "runtimeMs": 0.5028999999994994
+     "runtimeMs": 1.213900000000649
     },
     "astar": {
      "found": true,
@@ -716,7 +716,7 @@
      "nodes": 15463,
      "maxFrontier": 238,
      "edges": 66,
-     "runtimeMs": 27.782100000000355
+     "runtimeMs": 30.24499999999898
     }
    },
    {
@@ -728,7 +728,7 @@
      "nodes": 32632,
      "maxFrontier": 959,
      "edges": 83,
-     "runtimeMs": 42.35429999999906
+     "runtimeMs": 42.84439999999995
     },
     "dfs": {
      "found": true,
@@ -738,7 +738,7 @@
      "nodes": 65111,
      "maxFrontier": 4511,
      "edges": 3777,
-     "runtimeMs": 57.86689999999908
+     "runtimeMs": 56.84149999999863
     },
     "ucs": {
      "found": true,
@@ -748,7 +748,7 @@
      "nodes": 12515,
      "maxFrontier": 295,
      "edges": 95,
-     "runtimeMs": 19.626899999999296
+     "runtimeMs": 17.16109999999935
     },
     "greedy": {
      "found": true,
@@ -758,7 +758,7 @@
      "nodes": 282,
      "maxFrontier": 140,
      "edges": 161,
-     "runtimeMs": 0.35010000000147556
+     "runtimeMs": 0.3813000000009197
     },
     "astar": {
      "found": true,
@@ -768,7 +768,7 @@
      "nodes": 9792,
      "maxFrontier": 303,
      "edges": 95,
-     "runtimeMs": 16.978100000000268
+     "runtimeMs": 23.3174999999992
     }
    },
    {
@@ -780,7 +780,7 @@
      "nodes": 23700,
      "maxFrontier": 644,
      "edges": 93,
-     "runtimeMs": 28.555200000000696
+     "runtimeMs": 28.482899999999063
     },
     "dfs": {
      "found": true,
@@ -790,7 +790,7 @@
      "nodes": 57496,
      "maxFrontier": 4539,
      "edges": 5737,
-     "runtimeMs": 49.846299999999246
+     "runtimeMs": 50.70049999999901
     },
     "ucs": {
      "found": true,
@@ -800,7 +800,7 @@
      "nodes": 10484,
      "maxFrontier": 293,
      "edges": 131,
-     "runtimeMs": 14.412099999999555
+     "runtimeMs": 13.984300000000076
     },
     "greedy": {
      "found": true,
@@ -810,7 +810,7 @@
      "nodes": 154,
      "maxFrontier": 159,
      "edges": 141,
-     "runtimeMs": 0.3117999999994936
+     "runtimeMs": 0.23890000000028522
     },
     "astar": {
      "found": true,
@@ -820,7 +820,7 @@
      "nodes": 8013,
      "maxFrontier": 232,
      "edges": 131,
-     "runtimeMs": 12.489700000000084
+     "runtimeMs": 12.905500000000757
     }
    },
    {
@@ -832,7 +832,7 @@
      "nodes": 44131,
      "maxFrontier": 929,
      "edges": 121,
-     "runtimeMs": 58.668900000000576
+     "runtimeMs": 60.3765999999996
     },
     "dfs": {
      "found": true,
@@ -842,7 +842,7 @@
      "nodes": 63886,
      "maxFrontier": 4789,
      "edges": 3824,
-     "runtimeMs": 65.57970000000023
+     "runtimeMs": 56.88960000000043
     },
     "ucs": {
      "found": true,
@@ -852,7 +852,7 @@
      "nodes": 42323,
      "maxFrontier": 415,
      "edges": 162,
-     "runtimeMs": 70.71199999999953
+     "runtimeMs": 79.54839999999967
     },
     "greedy": {
      "found": true,
@@ -862,7 +862,7 @@
      "nodes": 2401,
      "maxFrontier": 224,
      "edges": 230,
-     "runtimeMs": 3.15270000000055
+     "runtimeMs": 2.839399999998932
     },
     "astar": {
      "found": true,
@@ -872,7 +872,7 @@
      "nodes": 32241,
      "maxFrontier": 424,
      "edges": 162,
-     "runtimeMs": 59.77880000000005
+     "runtimeMs": 62.94130000000041
     }
    },
    {
@@ -884,7 +884,7 @@
      "nodes": 27054,
      "maxFrontier": 468,
      "edges": 113,
-     "runtimeMs": 30.629500000002736
+     "runtimeMs": 32.12710000000152
     },
     "dfs": {
      "found": true,
@@ -894,7 +894,7 @@
      "nodes": 39228,
      "maxFrontier": 4374,
      "edges": 10558,
-     "runtimeMs": 35.962899999998626
+     "runtimeMs": 36.64059999999881
     },
     "ucs": {
      "found": true,
@@ -904,7 +904,7 @@
      "nodes": 29237,
      "maxFrontier": 348,
      "edges": 167,
-     "runtimeMs": 41.99010000000271
+     "runtimeMs": 42.00550000000112
     },
     "greedy": {
      "found": true,
@@ -914,7 +914,7 @@
      "nodes": 238,
      "maxFrontier": 197,
      "edges": 205,
-     "runtimeMs": 0.3155000000006112
+     "runtimeMs": 0.3205999999991036
     },
     "astar": {
      "found": true,
@@ -924,7 +924,7 @@
      "nodes": 25244,
      "maxFrontier": 316,
      "edges": 167,
-     "runtimeMs": 43.849599999997736
+     "runtimeMs": 45.81790000000001
     }
    },
    {
@@ -936,7 +936,7 @@
      "nodes": 24272,
      "maxFrontier": 1048,
      "edges": 79,
-     "runtimeMs": 52.03019999999742
+     "runtimeMs": 33.90819999999985
     },
     "dfs": {
      "found": true,
@@ -946,7 +946,7 @@
      "nodes": 59852,
      "maxFrontier": 4451,
      "edges": 6182,
-     "runtimeMs": 53.41160000000309
+     "runtimeMs": 53.40869999999995
     },
     "ucs": {
      "found": true,
@@ -956,7 +956,7 @@
      "nodes": 40355,
      "maxFrontier": 684,
      "edges": 107,
-     "runtimeMs": 64.79549999999654
+     "runtimeMs": 67.06049999999959
     },
     "greedy": {
      "found": true,
@@ -966,7 +966,7 @@
      "nodes": 295,
      "maxFrontier": 199,
      "edges": 200,
-     "runtimeMs": 0.36119999999937136
+     "runtimeMs": 0.41749999999956344
     },
     "astar": {
      "found": true,
@@ -976,7 +976,7 @@
      "nodes": 26982,
      "maxFrontier": 585,
      "edges": 107,
-     "runtimeMs": 55.22999999999956
+     "runtimeMs": 54.21270000000004
     }
    },
    {
@@ -988,7 +988,7 @@
      "nodes": 10874,
      "maxFrontier": 681,
      "edges": 60,
-     "runtimeMs": 12.704399999998714
+     "runtimeMs": 26.222600000000966
     },
     "dfs": {
      "found": true,
@@ -998,7 +998,7 @@
      "nodes": 3051,
      "maxFrontier": 891,
      "edges": 1960,
-     "runtimeMs": 2.9444000000003143
+     "runtimeMs": 3.0257999999994354
     },
     "ucs": {
      "found": true,
@@ -1008,7 +1008,7 @@
      "nodes": 13443,
      "maxFrontier": 503,
      "edges": 98,
-     "runtimeMs": 20.95629999999801
+     "runtimeMs": 20.360900000003312
     },
     "greedy": {
      "found": true,
@@ -1018,7 +1018,7 @@
      "nodes": 134,
      "maxFrontier": 79,
      "edges": 103,
-     "runtimeMs": 0.22919999999794527
+     "runtimeMs": 0.23579999999856227
     },
     "astar": {
      "found": true,
@@ -1028,7 +1028,7 @@
      "nodes": 8866,
      "maxFrontier": 289,
      "edges": 98,
-     "runtimeMs": 16.00539999999819
+     "runtimeMs": 15.276300000001356
     }
    },
    {
@@ -1040,7 +1040,7 @@
      "nodes": 24603,
      "maxFrontier": 1060,
      "edges": 60,
-     "runtimeMs": 30.393400000000838
+     "runtimeMs": 30.798899999997957
     },
     "dfs": {
      "found": true,
@@ -1050,7 +1050,7 @@
      "nodes": 856,
      "maxFrontier": 339,
      "edges": 646,
-     "runtimeMs": 0.6172000000005937
+     "runtimeMs": 0.6093000000000757
     },
     "ucs": {
      "found": true,
@@ -1060,7 +1060,7 @@
      "nodes": 38818,
      "maxFrontier": 699,
      "edges": 72,
-     "runtimeMs": 66.45100000000093
+     "runtimeMs": 67.6417999999976
     },
     "greedy": {
      "found": true,
@@ -1070,7 +1070,7 @@
      "nodes": 245,
      "maxFrontier": 92,
      "edges": 116,
-     "runtimeMs": 0.25939999999900465
+     "runtimeMs": 0.30450000000200816
     },
     "astar": {
      "found": true,
@@ -1080,7 +1080,7 @@
      "nodes": 21755,
      "maxFrontier": 620,
      "edges": 72,
-     "runtimeMs": 46.95820000000094
+     "runtimeMs": 46.80079999999725
     }
    },
    {
@@ -1092,7 +1092,7 @@
      "nodes": 34390,
      "maxFrontier": 1142,
      "edges": 101,
-     "runtimeMs": 49.711300000002666
+     "runtimeMs": 44.090400000000955
     },
     "dfs": {
      "found": true,
@@ -1102,7 +1102,7 @@
      "nodes": 19283,
      "maxFrontier": 3207,
      "edges": 8219,
-     "runtimeMs": 17.96549999999843
+     "runtimeMs": 18.20509999999922
     },
     "ucs": {
      "found": true,
@@ -1112,7 +1112,7 @@
      "nodes": 27004,
      "maxFrontier": 428,
      "edges": 180,
-     "runtimeMs": 39.42280000000028
+     "runtimeMs": 41.44840000000113
     },
     "greedy": {
      "found": true,
@@ -1122,7 +1122,7 @@
      "nodes": 1005,
      "maxFrontier": 191,
      "edges": 169,
-     "runtimeMs": 0.9750999999996566
+     "runtimeMs": 1.1789000000026135
     },
     "astar": {
      "found": true,
@@ -1132,7 +1132,7 @@
      "nodes": 19064,
      "maxFrontier": 397,
      "edges": 180,
-     "runtimeMs": 33.698099999997794
+     "runtimeMs": 45.45089999999982
     }
    },
    {
@@ -1144,7 +1144,7 @@
      "nodes": 28338,
      "maxFrontier": 1101,
      "edges": 92,
-     "runtimeMs": 36.974200000000565
+     "runtimeMs": 49.06200000000172
     },
     "dfs": {
      "found": true,
@@ -1154,7 +1154,7 @@
      "nodes": 50158,
      "maxFrontier": 3482,
      "edges": 6933,
-     "runtimeMs": 44.47850000000108
+     "runtimeMs": 45.48939999999857
     },
     "ucs": {
      "found": true,
@@ -1164,7 +1164,7 @@
      "nodes": 34060,
      "maxFrontier": 447,
      "edges": 184,
-     "runtimeMs": 53.18660000000091
+     "runtimeMs": 51.92559999999867
     },
     "greedy": {
      "found": true,
@@ -1174,7 +1174,7 @@
      "nodes": 513,
      "maxFrontier": 253,
      "edges": 301,
-     "runtimeMs": 0.5252000000000407
+     "runtimeMs": 0.5925000000024738
     },
     "astar": {
      "found": true,
@@ -1184,7 +1184,7 @@
      "nodes": 26800,
      "maxFrontier": 410,
      "edges": 184,
-     "runtimeMs": 53.255799999999
+     "runtimeMs": 50.68069999999716
     }
    },
    {
@@ -1196,7 +1196,7 @@
      "nodes": 43756,
      "maxFrontier": 1072,
      "edges": 96,
-     "runtimeMs": 59.82600000000093
+     "runtimeMs": 61.54400000000169
     },
     "dfs": {
      "found": true,
@@ -1206,7 +1206,7 @@
      "nodes": 21054,
      "maxFrontier": 3262,
      "edges": 7551,
-     "runtimeMs": 19.76459999999861
+     "runtimeMs": 20.695700000000215
     },
     "ucs": {
      "found": true,
@@ -1216,7 +1216,7 @@
      "nodes": 24083,
      "maxFrontier": 370,
      "edges": 106,
-     "runtimeMs": 34.41070000000036
+     "runtimeMs": 34.67109999999957
     },
     "greedy": {
      "found": true,
@@ -1226,7 +1226,7 @@
      "nodes": 315,
      "maxFrontier": 116,
      "edges": 156,
-     "runtimeMs": 0.5640000000021246
+     "runtimeMs": 0.30169999999998254
     },
     "astar": {
      "found": true,
@@ -1236,7 +1236,7 @@
      "nodes": 19607,
      "maxFrontier": 372,
      "edges": 106,
-     "runtimeMs": 51.57330000000002
+     "runtimeMs": 34.91319999999905
     }
    },
    {
@@ -1248,7 +1248,7 @@
      "nodes": 10566,
      "maxFrontier": 568,
      "edges": 58,
-     "runtimeMs": 10.968500000002678
+     "runtimeMs": 11.463499999998021
     },
     "dfs": {
      "found": true,
@@ -1258,7 +1258,7 @@
      "nodes": 51242,
      "maxFrontier": 4474,
      "edges": 5396,
-     "runtimeMs": 49.031199999997625
+     "runtimeMs": 57.90049999999974
     },
     "ucs": {
      "found": true,
@@ -1268,7 +1268,7 @@
      "nodes": 15590,
      "maxFrontier": 322,
      "edges": 62,
-     "runtimeMs": 35.83849999999802
+     "runtimeMs": 20.698700000000827
     },
     "greedy": {
      "found": true,
@@ -1278,7 +1278,7 @@
      "nodes": 149,
      "maxFrontier": 120,
      "edges": 103,
-     "runtimeMs": 0.297099999999773
+     "runtimeMs": 0.23680000000240398
     },
     "astar": {
      "found": true,
@@ -1288,7 +1288,7 @@
      "nodes": 11083,
      "maxFrontier": 281,
      "edges": 62,
-     "runtimeMs": 20.056399999997666
+     "runtimeMs": 17.661599999999453
     }
    },
    {
@@ -1300,7 +1300,7 @@
      "nodes": 38256,
      "maxFrontier": 1075,
      "edges": 74,
-     "runtimeMs": 51.00430000000051
+     "runtimeMs": 62.59549999999945
     },
     "dfs": {
      "found": true,
@@ -1310,7 +1310,7 @@
      "nodes": 37219,
      "maxFrontier": 4448,
      "edges": 10055,
-     "runtimeMs": 36.20560000000114
+     "runtimeMs": 36.32289999999921
     },
     "ucs": {
      "found": true,
@@ -1320,7 +1320,7 @@
      "nodes": 22201,
      "maxFrontier": 613,
      "edges": 76,
-     "runtimeMs": 33.92920000000231
+     "runtimeMs": 38.35819999999876
     },
     "greedy": {
      "found": true,
@@ -1330,7 +1330,7 @@
      "nodes": 101,
      "maxFrontier": 96,
      "edges": 87,
-     "runtimeMs": 0.20670000000245636
+     "runtimeMs": 0.21490000000267173
     },
     "astar": {
      "found": true,
@@ -1340,7 +1340,7 @@
      "nodes": 12738,
      "maxFrontier": 374,
      "edges": 76,
-     "runtimeMs": 26.411299999999756
+     "runtimeMs": 23.946399999997084
     }
    }
   ],
@@ -1354,7 +1354,7 @@
      "nodes": 61758,
      "maxFrontier": 1551,
      "edges": 107,
-     "runtimeMs": 60.190599999998085
+     "runtimeMs": 61.03600000000006
     },
     "dfs": {
      "found": true,
@@ -1364,7 +1364,7 @@
      "nodes": 60909,
      "maxFrontier": 4164,
      "edges": 6771,
-     "runtimeMs": 38.627300000000105
+     "runtimeMs": 41.037899999999354
     },
     "ucs": {
      "found": true,
@@ -1374,7 +1374,7 @@
      "nodes": 57051,
      "maxFrontier": 938,
      "edges": 155,
-     "runtimeMs": 77.8018000000011
+     "runtimeMs": 90.91600000000108
     },
     "greedy": {
      "found": true,
@@ -1384,7 +1384,7 @@
      "nodes": 318,
      "maxFrontier": 163,
      "edges": 188,
-     "runtimeMs": 0.3430000000007567
+     "runtimeMs": 0.397000000000844
     },
     "astar": {
      "found": true,
@@ -1394,7 +1394,7 @@
      "nodes": 24617,
      "maxFrontier": 891,
      "edges": 155,
-     "runtimeMs": 46.47659999999814
+     "runtimeMs": 43.62970000000132
     }
    },
    {
@@ -1406,7 +1406,7 @@
      "nodes": 51045,
      "maxFrontier": 802,
      "edges": 118,
-     "runtimeMs": 48.816100000000006
+     "runtimeMs": 52.193600000002334
     },
     "dfs": {
      "found": true,
@@ -1416,7 +1416,7 @@
      "nodes": 11573,
      "maxFrontier": 2225,
      "edges": 5115,
-     "runtimeMs": 7.685299999997369
+     "runtimeMs": 8.177999999999884
     },
     "ucs": {
      "found": true,
@@ -1426,7 +1426,7 @@
      "nodes": 55383,
      "maxFrontier": 568,
      "edges": 163,
-     "runtimeMs": 78.72810000000027
+     "runtimeMs": 88.51699999999983
     },
     "greedy": {
      "found": true,
@@ -1436,7 +1436,7 @@
      "nodes": 1971,
      "maxFrontier": 152,
      "edges": 211,
-     "runtimeMs": 1.9799999999995634
+     "runtimeMs": 2.4077000000033877
     },
     "astar": {
      "found": true,
@@ -1446,7 +1446,7 @@
      "nodes": 34718,
      "maxFrontier": 725,
      "edges": 163,
-     "runtimeMs": 68.23660000000018
+     "runtimeMs": 60.7586999999985
     }
    },
    {
@@ -1458,7 +1458,7 @@
      "nodes": 36479,
      "maxFrontier": 965,
      "edges": 100,
-     "runtimeMs": 63.48400000000038
+     "runtimeMs": 37.93019999999888
     },
     "dfs": {
      "found": true,
@@ -1468,7 +1468,7 @@
      "nodes": 22639,
      "maxFrontier": 4408,
      "edges": 8194,
-     "runtimeMs": 16.112600000000384
+     "runtimeMs": 15.701599999996688
     },
     "ucs": {
      "found": true,
@@ -1478,7 +1478,7 @@
      "nodes": 26221,
      "maxFrontier": 679,
      "edges": 181,
-     "runtimeMs": 34.98059999999896
+     "runtimeMs": 35.608500000002095
     },
     "greedy": {
      "found": true,
@@ -1488,7 +1488,7 @@
      "nodes": 232,
      "maxFrontier": 164,
      "edges": 167,
-     "runtimeMs": 0.24689999999827705
+     "runtimeMs": 0.33910000000105356
     },
     "astar": {
      "found": true,
@@ -1498,7 +1498,7 @@
      "nodes": 13375,
      "maxFrontier": 476,
      "edges": 181,
-     "runtimeMs": 20.050999999999476
+     "runtimeMs": 32.207399999999325
     }
    },
    {
@@ -1510,7 +1510,7 @@
      "nodes": 8379,
      "maxFrontier": 348,
      "edges": 74,
-     "runtimeMs": 5.9627999999975145
+     "runtimeMs": 6.288799999998446
     },
     "dfs": {
      "found": true,
@@ -1520,7 +1520,7 @@
      "nodes": 907,
      "maxFrontier": 360,
      "edges": 663,
-     "runtimeMs": 0.46150000000125146
+     "runtimeMs": 0.6189000000013039
     },
     "ucs": {
      "found": true,
@@ -1530,7 +1530,7 @@
      "nodes": 10759,
      "maxFrontier": 336,
      "edges": 94,
-     "runtimeMs": 11.061200000000099
+     "runtimeMs": 10.543399999998655
     },
     "greedy": {
      "found": true,
@@ -1540,7 +1540,7 @@
      "nodes": 198,
      "maxFrontier": 163,
      "edges": 163,
-     "runtimeMs": 0.336699999999837
+     "runtimeMs": 0.3099999999976717
     },
     "astar": {
      "found": true,
@@ -1550,7 +1550,7 @@
      "nodes": 7640,
      "maxFrontier": 243,
      "edges": 94,
-     "runtimeMs": 10.190299999998388
+     "runtimeMs": 10.860400000001391
     }
    },
    {
@@ -1562,7 +1562,7 @@
      "nodes": 13141,
      "maxFrontier": 415,
      "edges": 83,
-     "runtimeMs": 10.222499999999854
+     "runtimeMs": 9.062799999999697
     },
     "dfs": {
      "found": true,
@@ -1572,7 +1572,7 @@
      "nodes": 56413,
      "maxFrontier": 4819,
      "edges": 5286,
-     "runtimeMs": 33.59029999999984
+     "runtimeMs": 35.21099999999933
     },
     "ucs": {
      "found": true,
@@ -1582,7 +1582,7 @@
      "nodes": 19538,
      "maxFrontier": 356,
      "edges": 99,
-     "runtimeMs": 24.352700000003097
+     "runtimeMs": 39.3179999999993
     },
     "greedy": {
      "found": true,
@@ -1592,7 +1592,7 @@
      "nodes": 209,
      "maxFrontier": 176,
      "edges": 171,
-     "runtimeMs": 0.41129999999975553
+     "runtimeMs": 0.3125
     },
     "astar": {
      "found": true,
@@ -1602,7 +1602,7 @@
      "nodes": 16159,
      "maxFrontier": 426,
      "edges": 99,
-     "runtimeMs": 51.98110000000088
+     "runtimeMs": 25.488000000001193
     }
    },
    {
@@ -1614,7 +1614,7 @@
      "nodes": 14634,
      "maxFrontier": 1083,
      "edges": 50,
-     "runtimeMs": 12.198199999998906
+     "runtimeMs": 12.479800000000978
     },
     "dfs": {
      "found": true,
@@ -1624,7 +1624,7 @@
      "nodes": 23978,
      "maxFrontier": 4261,
      "edges": 9174,
-     "runtimeMs": 16.165099999998347
+     "runtimeMs": 17.07430000000022
     },
     "ucs": {
      "found": true,
@@ -1634,7 +1634,7 @@
      "nodes": 33987,
      "maxFrontier": 686,
      "edges": 55,
-     "runtimeMs": 44.48040000000037
+     "runtimeMs": 43.2554999999993
     },
     "greedy": {
      "found": true,
@@ -1644,7 +1644,7 @@
      "nodes": 271,
      "maxFrontier": 202,
      "edges": 215,
-     "runtimeMs": 0.4063000000023749
+     "runtimeMs": 0.3544000000001688
     },
     "astar": {
      "found": true,
@@ -1654,7 +1654,7 @@
      "nodes": 12129,
      "maxFrontier": 1008,
      "edges": 55,
-     "runtimeMs": 20.239399999998568
+     "runtimeMs": 20.34020000000237
     }
    },
    {
@@ -1666,7 +1666,7 @@
      "nodes": 23670,
      "maxFrontier": 926,
      "edges": 60,
-     "runtimeMs": 21.20349999999962
+     "runtimeMs": 22.201600000000326
     },
     "dfs": {
      "found": true,
@@ -1676,7 +1676,7 @@
      "nodes": 5750,
      "maxFrontier": 1530,
      "edges": 3497,
-     "runtimeMs": 4.014999999999418
+     "runtimeMs": 4.235100000001694
     },
     "ucs": {
      "found": true,
@@ -1686,7 +1686,7 @@
      "nodes": 31489,
      "maxFrontier": 798,
      "edges": 127,
-     "runtimeMs": 45.11779999999999
+     "runtimeMs": 44.22989999999845
     },
     "greedy": {
      "found": true,
@@ -1696,7 +1696,7 @@
      "nodes": 152,
      "maxFrontier": 134,
      "edges": 141,
-     "runtimeMs": 0.4050000000024738
+     "runtimeMs": 0.2661000000007334
     },
     "astar": {
      "found": true,
@@ -1706,7 +1706,7 @@
      "nodes": 15131,
      "maxFrontier": 590,
      "edges": 127,
-     "runtimeMs": 32.266999999999825
+     "runtimeMs": 24.359599999999773
     }
    },
    {
@@ -1718,7 +1718,7 @@
      "nodes": 10116,
      "maxFrontier": 485,
      "edges": 45,
-     "runtimeMs": 7.99460000000181
+     "runtimeMs": 7.606200000001991
     },
     "dfs": {
      "found": true,
@@ -1728,7 +1728,7 @@
      "nodes": 42283,
      "maxFrontier": 4436,
      "edges": 10346,
-     "runtimeMs": 29.6304999999993
+     "runtimeMs": 28.654899999997724
     },
     "ucs": {
      "found": true,
@@ -1738,7 +1738,7 @@
      "nodes": 19975,
      "maxFrontier": 467,
      "edges": 56,
-     "runtimeMs": 22.09900000000198
+     "runtimeMs": 33.805599999999686
     },
     "greedy": {
      "found": true,
@@ -1748,7 +1748,7 @@
      "nodes": 542,
      "maxFrontier": 86,
      "edges": 96,
-     "runtimeMs": 0.41849999999976717
+     "runtimeMs": 0.4765999999981432
     },
     "astar": {
      "found": true,
@@ -1758,7 +1758,7 @@
      "nodes": 11104,
      "maxFrontier": 312,
      "edges": 56,
-     "runtimeMs": 15.478100000000268
+     "runtimeMs": 16.627000000000407
     }
    },
    {
@@ -1770,7 +1770,7 @@
      "nodes": 32632,
      "maxFrontier": 959,
      "edges": 83,
-     "runtimeMs": 29.910900000002584
+     "runtimeMs": 31.612700000001496
     },
     "dfs": {
      "found": true,
@@ -1780,7 +1780,7 @@
      "nodes": 65111,
      "maxFrontier": 4511,
      "edges": 3777,
-     "runtimeMs": 39.114400000002206
+     "runtimeMs": 43.594600000000355
     },
     "ucs": {
      "found": true,
@@ -1790,7 +1790,7 @@
      "nodes": 12492,
      "maxFrontier": 411,
      "edges": 91,
-     "runtimeMs": 13.505000000001019
+     "runtimeMs": 13.99920000000202
     },
     "greedy": {
      "found": true,
@@ -1800,7 +1800,7 @@
      "nodes": 282,
      "maxFrontier": 140,
      "edges": 161,
-     "runtimeMs": 0.34509999999863794
+     "runtimeMs": 0.33889999999883
     },
     "astar": {
      "found": true,
@@ -1810,7 +1810,7 @@
      "nodes": 6534,
      "maxFrontier": 416,
      "edges": 91,
-     "runtimeMs": 9.218000000000757
+     "runtimeMs": 9.63669999999911
     }
    },
    {
@@ -1822,7 +1822,7 @@
      "nodes": 23700,
      "maxFrontier": 644,
      "edges": 93,
-     "runtimeMs": 28.060300000001007
+     "runtimeMs": 21.05710000000181
     },
     "dfs": {
      "found": true,
@@ -1832,7 +1832,7 @@
      "nodes": 57496,
      "maxFrontier": 4539,
      "edges": 5737,
-     "runtimeMs": 35.888999999999214
+     "runtimeMs": 39.594099999998434
     },
     "ucs": {
      "found": true,
@@ -1842,7 +1842,7 @@
      "nodes": 10640,
      "maxFrontier": 504,
      "edges": 116,
-     "runtimeMs": 11.683499999999185
+     "runtimeMs": 16.510999999998603
     },
     "greedy": {
      "found": true,
@@ -1852,7 +1852,7 @@
      "nodes": 154,
      "maxFrontier": 159,
      "edges": 141,
-     "runtimeMs": 0.3503000000018801
+     "runtimeMs": 0.1860999999989872
     },
     "astar": {
      "found": true,
@@ -1862,7 +1862,7 @@
      "nodes": 5931,
      "maxFrontier": 358,
      "edges": 116,
-     "runtimeMs": 10.465000000000146
+     "runtimeMs": 8.51339999999982
     }
    },
    {
@@ -1874,7 +1874,7 @@
      "nodes": 44131,
      "maxFrontier": 929,
      "edges": 121,
-     "runtimeMs": 39.3153999999995
+     "runtimeMs": 43.738499999999476
     },
     "dfs": {
      "found": true,
@@ -1884,7 +1884,7 @@
      "nodes": 63886,
      "maxFrontier": 4789,
      "edges": 3824,
-     "runtimeMs": 38.0467000000026
+     "runtimeMs": 44.36369999999806
     },
     "ucs": {
      "found": true,
@@ -1894,7 +1894,7 @@
      "nodes": 48326,
      "maxFrontier": 627,
      "edges": 161,
-     "runtimeMs": 67.63349999999991
+     "runtimeMs": 71.66729999999734
     },
     "greedy": {
      "found": true,
@@ -1904,7 +1904,7 @@
      "nodes": 2401,
      "maxFrontier": 224,
      "edges": 230,
-     "runtimeMs": 2.5833999999995285
+     "runtimeMs": 2.5564999999987776
     },
     "astar": {
      "found": true,
@@ -1914,7 +1914,7 @@
      "nodes": 30393,
      "maxFrontier": 574,
      "edges": 161,
-     "runtimeMs": 51.474200000000565
+     "runtimeMs": 57.522399999998015
     }
    },
    {
@@ -1926,7 +1926,7 @@
      "nodes": 27054,
      "maxFrontier": 468,
      "edges": 113,
-     "runtimeMs": 21.87840000000142
+     "runtimeMs": 21.443999999999505
     },
     "dfs": {
      "found": true,
@@ -1936,7 +1936,7 @@
      "nodes": 39228,
      "maxFrontier": 4374,
      "edges": 10558,
-     "runtimeMs": 27.266200000001845
+     "runtimeMs": 27.772299999996903
     },
     "ucs": {
      "found": true,
@@ -1946,7 +1946,7 @@
      "nodes": 26365,
      "maxFrontier": 472,
      "edges": 185,
-     "runtimeMs": 30.697100000001228
+     "runtimeMs": 29.745999999999185
     },
     "greedy": {
      "found": true,
@@ -1956,7 +1956,7 @@
      "nodes": 238,
      "maxFrontier": 197,
      "edges": 205,
-     "runtimeMs": 0.6696000000010827
+     "runtimeMs": 0.30680000000211294
     },
     "astar": {
      "found": true,
@@ -1966,7 +1966,7 @@
      "nodes": 18345,
      "maxFrontier": 563,
      "edges": 185,
-     "runtimeMs": 40.39140000000043
+     "runtimeMs": 31.441999999999098
     }
    },
    {
@@ -1978,7 +1978,7 @@
      "nodes": 24272,
      "maxFrontier": 1048,
      "edges": 79,
-     "runtimeMs": 27.018199999998615
+     "runtimeMs": 22.997400000000198
     },
     "dfs": {
      "found": true,
@@ -1988,7 +1988,7 @@
      "nodes": 59852,
      "maxFrontier": 4451,
      "edges": 6182,
-     "runtimeMs": 39.03269999999975
+     "runtimeMs": 40.04360000000088
     },
     "ucs": {
      "found": true,
@@ -1998,7 +1998,7 @@
      "nodes": 51100,
      "maxFrontier": 953,
      "edges": 103,
-     "runtimeMs": 69.7934000000023
+     "runtimeMs": 77.17350000000079
     },
     "greedy": {
      "found": true,
@@ -2008,7 +2008,7 @@
      "nodes": 295,
      "maxFrontier": 199,
      "edges": 200,
-     "runtimeMs": 0.27800000000206637
+     "runtimeMs": 0.3383999999969092
     },
     "astar": {
      "found": true,
@@ -2018,7 +2018,7 @@
      "nodes": 24830,
      "maxFrontier": 716,
      "edges": 103,
-     "runtimeMs": 41.955699999998615
+     "runtimeMs": 44.129799999998795
     }
    },
    {
@@ -2030,7 +2030,7 @@
      "nodes": 10874,
      "maxFrontier": 681,
      "edges": 60,
-     "runtimeMs": 8.530299999998533
+     "runtimeMs": 8.866300000001502
     },
     "dfs": {
      "found": true,
@@ -2040,7 +2040,7 @@
      "nodes": 3051,
      "maxFrontier": 891,
      "edges": 1960,
-     "runtimeMs": 2.113600000000588
+     "runtimeMs": 2.1182000000007974
     },
     "ucs": {
      "found": true,
@@ -2050,7 +2050,7 @@
      "nodes": 13439,
      "maxFrontier": 699,
      "edges": 83,
-     "runtimeMs": 16.08469999999943
+     "runtimeMs": 15.922099999999773
     },
     "greedy": {
      "found": true,
@@ -2060,7 +2060,7 @@
      "nodes": 134,
      "maxFrontier": 79,
      "edges": 103,
-     "runtimeMs": 0.7139999999999418
+     "runtimeMs": 0.29130000000077416
     },
     "astar": {
      "found": true,
@@ -2070,7 +2070,7 @@
      "nodes": 5119,
      "maxFrontier": 339,
      "edges": 83,
-     "runtimeMs": 12.597399999998743
+     "runtimeMs": 7.281999999999243
     }
    },
    {
@@ -2082,7 +2082,7 @@
      "nodes": 24603,
      "maxFrontier": 1060,
      "edges": 60,
-     "runtimeMs": 25.329099999999016
+     "runtimeMs": 30.757599999997183
     },
     "dfs": {
      "found": true,
@@ -2092,7 +2092,7 @@
      "nodes": 856,
      "maxFrontier": 339,
      "edges": 646,
-     "runtimeMs": 0.5144000000000233
+     "runtimeMs": 0.6058999999986554
     },
     "ucs": {
      "found": true,
@@ -2102,7 +2102,7 @@
      "nodes": 41629,
      "maxFrontier": 1004,
      "edges": 111,
-     "runtimeMs": 59.62850000000617
+     "runtimeMs": 73.3833999999988
     },
     "greedy": {
      "found": true,
@@ -2112,7 +2112,7 @@
      "nodes": 245,
      "maxFrontier": 92,
      "edges": 116,
-     "runtimeMs": 0.19339999999647262
+     "runtimeMs": 0.20360000000073342
     },
     "astar": {
      "found": true,
@@ -2122,7 +2122,7 @@
      "nodes": 12828,
      "maxFrontier": 552,
      "edges": 111,
-     "runtimeMs": 20.54859999999462
+     "runtimeMs": 20.54030000000057
     }
    },
    {
@@ -2134,7 +2134,7 @@
      "nodes": 34390,
      "maxFrontier": 1142,
      "edges": 101,
-     "runtimeMs": 36.853000000002794
+     "runtimeMs": 48.30819999999949
     },
     "dfs": {
      "found": true,
@@ -2144,7 +2144,7 @@
      "nodes": 19283,
      "maxFrontier": 3207,
      "edges": 8219,
-     "runtimeMs": 17.44890000000305
+     "runtimeMs": 13.599600000001374
     },
     "ucs": {
      "found": true,
@@ -2154,7 +2154,7 @@
      "nodes": 31372,
      "maxFrontier": 671,
      "edges": 144,
-     "runtimeMs": 42.84700000000157
+     "runtimeMs": 39.883200000000215
     },
     "greedy": {
      "found": true,
@@ -2164,7 +2164,7 @@
      "nodes": 1005,
      "maxFrontier": 191,
      "edges": 169,
-     "runtimeMs": 1.1767000000036205
+     "runtimeMs": 0.9411999999974796
     },
     "astar": {
      "found": true,
@@ -2174,7 +2174,7 @@
      "nodes": 13640,
      "maxFrontier": 447,
      "edges": 144,
-     "runtimeMs": 19.887799999996787
+     "runtimeMs": 20.283400000000256
     }
    },
    {
@@ -2186,7 +2186,7 @@
      "nodes": 28338,
      "maxFrontier": 1101,
      "edges": 92,
-     "runtimeMs": 27.246899999998277
+     "runtimeMs": 26.731400000000576
     },
     "dfs": {
      "found": true,
@@ -2196,7 +2196,7 @@
      "nodes": 50158,
      "maxFrontier": 3482,
      "edges": 6933,
-     "runtimeMs": 32.722900000000664
+     "runtimeMs": 35.44919999999911
     },
     "ucs": {
      "found": true,
@@ -2206,7 +2206,7 @@
      "nodes": 30516,
      "maxFrontier": 697,
      "edges": 173,
-     "runtimeMs": 38.02769999999873
+     "runtimeMs": 37.68630000000121
     },
     "greedy": {
      "found": true,
@@ -2216,7 +2216,7 @@
      "nodes": 513,
      "maxFrontier": 253,
      "edges": 301,
-     "runtimeMs": 0.43409999999857973
+     "runtimeMs": 0.6215999999985797
     },
     "astar": {
      "found": true,
@@ -2226,7 +2226,7 @@
      "nodes": 15905,
      "maxFrontier": 542,
      "edges": 173,
-     "runtimeMs": 24.435599999997066
+     "runtimeMs": 26.16019999999844
     }
    },
    {
@@ -2238,7 +2238,7 @@
      "nodes": 43756,
      "maxFrontier": 1072,
      "edges": 96,
-     "runtimeMs": 53.81230000000505
+     "runtimeMs": 46.38470000000234
     },
     "dfs": {
      "found": true,
@@ -2248,7 +2248,7 @@
      "nodes": 21054,
      "maxFrontier": 3262,
      "edges": 7551,
-     "runtimeMs": 26.490899999997055
+     "runtimeMs": 14.62550000000192
     },
     "ucs": {
      "found": true,
@@ -2258,7 +2258,7 @@
      "nodes": 23980,
      "maxFrontier": 586,
      "edges": 104,
-     "runtimeMs": 28.090600000003178
+     "runtimeMs": 29.98700000000099
     },
     "greedy": {
      "found": true,
@@ -2268,7 +2268,7 @@
      "nodes": 315,
      "maxFrontier": 116,
      "edges": 156,
-     "runtimeMs": 0.2768999999971129
+     "runtimeMs": 0.2860000000000582
     },
     "astar": {
      "found": true,
@@ -2278,7 +2278,7 @@
      "nodes": 8894,
      "maxFrontier": 361,
      "edges": 104,
-     "runtimeMs": 12.51430000000255
+     "runtimeMs": 21.158199999998033
     }
    },
    {
@@ -2290,7 +2290,7 @@
      "nodes": 10566,
      "maxFrontier": 568,
      "edges": 58,
-     "runtimeMs": 8.401999999994587
+     "runtimeMs": 11.877199999995355
     },
     "dfs": {
      "found": true,
@@ -2300,7 +2300,7 @@
      "nodes": 51242,
      "maxFrontier": 4474,
      "edges": 5396,
-     "runtimeMs": 31.15269999999873
+     "runtimeMs": 33.45829999999842
     },
     "ucs": {
      "found": true,
@@ -2310,7 +2310,7 @@
      "nodes": 14192,
      "maxFrontier": 535,
      "edges": 62,
-     "runtimeMs": 17.38069999999425
+     "runtimeMs": 16.097099999999045
     },
     "greedy": {
      "found": true,
@@ -2320,7 +2320,7 @@
      "nodes": 149,
      "maxFrontier": 120,
      "edges": 103,
-     "runtimeMs": 0.22739999999612337
+     "runtimeMs": 0.2828000000008615
     },
     "astar": {
      "found": true,
@@ -2330,7 +2330,7 @@
      "nodes": 5268,
      "maxFrontier": 341,
      "edges": 62,
-     "runtimeMs": 7.5737000000008265
+     "runtimeMs": 7.458900000005087
     }
    },
    {
@@ -2342,7 +2342,7 @@
      "nodes": 38256,
      "maxFrontier": 1075,
      "edges": 74,
-     "runtimeMs": 46.58400000000256
+     "runtimeMs": 64.19320000000153
     },
     "dfs": {
      "found": true,
@@ -2352,7 +2352,7 @@
      "nodes": 37219,
      "maxFrontier": 4448,
      "edges": 10055,
-     "runtimeMs": 24.522000000004482
+     "runtimeMs": 33.32050000000163
     },
     "ucs": {
      "found": true,
@@ -2362,7 +2362,7 @@
      "nodes": 19561,
      "maxFrontier": 805,
      "edges": 81,
-     "runtimeMs": 25.520599999996193
+     "runtimeMs": 25.958099999996193
     },
     "greedy": {
      "found": true,
@@ -2372,7 +2372,7 @@
      "nodes": 101,
      "maxFrontier": 96,
      "edges": 87,
-     "runtimeMs": 0.17850000000180444
+     "runtimeMs": 0.1945999999952619
     },
     "astar": {
      "found": true,
@@ -2382,7 +2382,7 @@
      "nodes": 6623,
      "maxFrontier": 405,
      "edges": 81,
-     "runtimeMs": 9.644899999999325
+     "runtimeMs": 11.768199999998615
     }
    }
   ],
@@ -2396,7 +2396,7 @@
      "nodes": 61758,
      "maxFrontier": 1551,
      "edges": 107,
-     "runtimeMs": 80.21050000000105
+     "runtimeMs": 80.29409999999916
     },
     "dfs": {
      "found": true,
@@ -2406,7 +2406,7 @@
      "nodes": 60909,
      "maxFrontier": 4164,
      "edges": 6771,
-     "runtimeMs": 54.13220000000001
+     "runtimeMs": 60.260800000003655
     },
     "ucs": {
      "found": true,
@@ -2416,7 +2416,7 @@
      "nodes": 55359,
      "maxFrontier": 581,
      "edges": 206,
-     "runtimeMs": 95.02379999999539
+     "runtimeMs": 90.70439999999508
     },
     "greedy": {
      "found": true,
@@ -2426,7 +2426,7 @@
      "nodes": 318,
      "maxFrontier": 163,
      "edges": 188,
-     "runtimeMs": 0.3726999999998952
+     "runtimeMs": 0.39140000000043074
     },
     "astar": {
      "found": true,
@@ -2436,7 +2436,7 @@
      "nodes": 8719,
      "maxFrontier": 488,
      "edges": 206,
-     "runtimeMs": 16.274099999995087
+     "runtimeMs": 16.70130000000063
     }
    },
    {
@@ -2448,7 +2448,7 @@
      "nodes": 51045,
      "maxFrontier": 802,
      "edges": 118,
-     "runtimeMs": 67.72279999999591
+     "runtimeMs": 63.68889999999374
     },
     "dfs": {
      "found": true,
@@ -2458,7 +2458,7 @@
      "nodes": 11573,
      "maxFrontier": 2225,
      "edges": 5115,
-     "runtimeMs": 11.11250000000291
+     "runtimeMs": 11.371200000001409
     },
     "ucs": {
      "found": true,
@@ -2468,7 +2468,7 @@
      "nodes": 51173,
      "maxFrontier": 372,
      "edges": 201,
-     "runtimeMs": 81.09189999999944
+     "runtimeMs": 80.87629999999626
     },
     "greedy": {
      "found": true,
@@ -2478,7 +2478,7 @@
      "nodes": 1971,
      "maxFrontier": 152,
      "edges": 211,
-     "runtimeMs": 2.5144000000000233
+     "runtimeMs": 2.15219999999681
     },
     "astar": {
      "found": true,
@@ -2488,7 +2488,7 @@
      "nodes": 12640,
      "maxFrontier": 515,
      "edges": 201,
-     "runtimeMs": 23.01589999999851
+     "runtimeMs": 22.873099999997066
     }
    },
    {
@@ -2500,7 +2500,7 @@
      "nodes": 36479,
      "maxFrontier": 965,
      "edges": 100,
-     "runtimeMs": 45.972900000000664
+     "runtimeMs": 51.47330000000511
     },
     "dfs": {
      "found": true,
@@ -2510,7 +2510,7 @@
      "nodes": 22639,
      "maxFrontier": 4408,
      "edges": 8194,
-     "runtimeMs": 21.53480000000127
+     "runtimeMs": 23.609199999998964
     },
     "ucs": {
      "found": true,
@@ -2520,7 +2520,7 @@
      "nodes": 26637,
      "maxFrontier": 346,
      "edges": 175,
-     "runtimeMs": 55.341499999994994
+     "runtimeMs": 39.43010000000504
     },
     "greedy": {
      "found": true,
@@ -2530,7 +2530,7 @@
      "nodes": 232,
      "maxFrontier": 164,
      "edges": 167,
-     "runtimeMs": 0.2955000000001746
+     "runtimeMs": 0.2812000000049011
     },
     "astar": {
      "found": true,
@@ -2540,7 +2540,7 @@
      "nodes": 4083,
      "maxFrontier": 241,
      "edges": 175,
-     "runtimeMs": 6.5935000000026776
+     "runtimeMs": 10.127300000000105
     }
    },
    {
@@ -2552,7 +2552,7 @@
      "nodes": 8379,
      "maxFrontier": 348,
      "edges": 74,
-     "runtimeMs": 10.49199999999837
+     "runtimeMs": 12.901099999995495
     },
     "dfs": {
      "found": true,
@@ -2562,7 +2562,7 @@
      "nodes": 907,
      "maxFrontier": 360,
      "edges": 663,
-     "runtimeMs": 0.6304000000018277
+     "runtimeMs": 1.3843999999953667
     },
     "ucs": {
      "found": true,
@@ -2572,7 +2572,7 @@
      "nodes": 11700,
      "maxFrontier": 242,
      "edges": 151,
-     "runtimeMs": 15.551299999999173
+     "runtimeMs": 19.550900000002002
     },
     "greedy": {
      "found": true,
@@ -2582,7 +2582,7 @@
      "nodes": 198,
      "maxFrontier": 163,
      "edges": 163,
-     "runtimeMs": 0.5367000000042026
+     "runtimeMs": 0.3619999999937136
     },
     "astar": {
      "found": true,
@@ -2592,7 +2592,7 @@
      "nodes": 4313,
      "maxFrontier": 199,
      "edges": 151,
-     "runtimeMs": 8.23569999999745
+     "runtimeMs": 6.947299999999814
     }
    },
    {
@@ -2604,7 +2604,7 @@
      "nodes": 13141,
      "maxFrontier": 415,
      "edges": 83,
-     "runtimeMs": 13.969199999999546
+     "runtimeMs": 17.197800000001735
     },
     "dfs": {
      "found": true,
@@ -2614,7 +2614,7 @@
      "nodes": 56413,
      "maxFrontier": 4819,
      "edges": 5286,
-     "runtimeMs": 58.58070000000589
+     "runtimeMs": 55.65540000000328
     },
     "ucs": {
      "found": true,
@@ -2624,7 +2624,7 @@
      "nodes": 20590,
      "maxFrontier": 234,
      "edges": 122,
-     "runtimeMs": 34.695400000004156
+     "runtimeMs": 25.524099999995087
     },
     "greedy": {
      "found": true,
@@ -2634,7 +2634,7 @@
      "nodes": 209,
      "maxFrontier": 176,
      "edges": 171,
-     "runtimeMs": 0.43809999999939464
+     "runtimeMs": 0.2528000000020256
     },
     "astar": {
      "found": true,
@@ -2644,7 +2644,7 @@
      "nodes": 9781,
      "maxFrontier": 360,
      "edges": 122,
-     "runtimeMs": 26.604700000003504
+     "runtimeMs": 17.83980000000156
     }
    },
    {
@@ -2656,7 +2656,7 @@
      "nodes": 14634,
      "maxFrontier": 1083,
      "edges": 50,
-     "runtimeMs": 22.259500000000116
+     "runtimeMs": 17.24090000000433
     },
     "dfs": {
      "found": true,
@@ -2666,7 +2666,7 @@
      "nodes": 23978,
      "maxFrontier": 4261,
      "edges": 9174,
-     "runtimeMs": 27.94789999999921
+     "runtimeMs": 23.441099999996368
     },
     "ucs": {
      "found": true,
@@ -2676,7 +2676,7 @@
      "nodes": 51977,
      "maxFrontier": 436,
      "edges": 184,
-     "runtimeMs": 111.36130000000412
+     "runtimeMs": 87.4181000000026
     },
     "greedy": {
      "found": true,
@@ -2686,7 +2686,7 @@
      "nodes": 271,
      "maxFrontier": 202,
      "edges": 215,
-     "runtimeMs": 0.494700000002922
+     "runtimeMs": 0.32480000000214204
     },
     "astar": {
      "found": true,
@@ -2696,7 +2696,7 @@
      "nodes": 11181,
      "maxFrontier": 578,
      "edges": 184,
-     "runtimeMs": 28.22690000000148
+     "runtimeMs": 22.995800000004238
     }
    },
    {
@@ -2708,7 +2708,7 @@
      "nodes": 23670,
      "maxFrontier": 926,
      "edges": 60,
-     "runtimeMs": 43.4429999999993
+     "runtimeMs": 30.272699999994074
     },
     "dfs": {
      "found": true,
@@ -2718,7 +2718,7 @@
      "nodes": 5750,
      "maxFrontier": 1530,
      "edges": 3497,
-     "runtimeMs": 5.643199999998615
+     "runtimeMs": 5.756600000000617
     },
     "ucs": {
      "found": true,
@@ -2728,7 +2728,7 @@
      "nodes": 36276,
      "maxFrontier": 451,
      "edges": 165,
-     "runtimeMs": 68.11520000000019
+     "runtimeMs": 54.403900000004796
     },
     "greedy": {
      "found": true,
@@ -2738,7 +2738,7 @@
      "nodes": 152,
      "maxFrontier": 134,
      "edges": 141,
-     "runtimeMs": 0.23700000000098953
+     "runtimeMs": 0.2853000000031898
     },
     "astar": {
      "found": true,
@@ -2748,7 +2748,7 @@
      "nodes": 7237,
      "maxFrontier": 449,
      "edges": 165,
-     "runtimeMs": 13.073499999998603
+     "runtimeMs": 14.886499999993248
     }
    },
    {
@@ -2760,7 +2760,7 @@
      "nodes": 10116,
      "maxFrontier": 485,
      "edges": 45,
-     "runtimeMs": 10.298399999999674
+     "runtimeMs": 16.404300000001967
     },
     "dfs": {
      "found": true,
@@ -2770,7 +2770,7 @@
      "nodes": 42283,
      "maxFrontier": 4436,
      "edges": 10346,
-     "runtimeMs": 38.44670000000042
+     "runtimeMs": 39.807300000000396
     },
     "ucs": {
      "found": true,
@@ -2780,7 +2780,7 @@
      "nodes": 19620,
      "maxFrontier": 260,
      "edges": 80,
-     "runtimeMs": 26.642100000004575
+     "runtimeMs": 30.287799999998242
     },
     "greedy": {
      "found": true,
@@ -2790,7 +2790,7 @@
      "nodes": 542,
      "maxFrontier": 86,
      "edges": 96,
-     "runtimeMs": 0.46939999999449356
+     "runtimeMs": 0.550600000002305
     },
     "astar": {
      "found": true,
@@ -2800,7 +2800,7 @@
      "nodes": 6022,
      "maxFrontier": 242,
      "edges": 80,
-     "runtimeMs": 9.82560000000376
+     "runtimeMs": 11.500999999996566
     }
    },
    {
@@ -2812,7 +2812,7 @@
      "nodes": 32632,
      "maxFrontier": 959,
      "edges": 83,
-     "runtimeMs": 41.31790000000183
+     "runtimeMs": 41.49829999999929
     },
     "dfs": {
      "found": true,
@@ -2822,7 +2822,7 @@
      "nodes": 65111,
      "maxFrontier": 4511,
      "edges": 3777,
-     "runtimeMs": 55.223299999997835
+     "runtimeMs": 57.34019999999873
     },
     "ucs": {
      "found": true,
@@ -2832,7 +2832,7 @@
      "nodes": 13709,
      "maxFrontier": 259,
      "edges": 127,
-     "runtimeMs": 17.699699999997392
+     "runtimeMs": 17.865099999995437
     },
     "greedy": {
      "found": true,
@@ -2842,7 +2842,7 @@
      "nodes": 282,
      "maxFrontier": 140,
      "edges": 161,
-     "runtimeMs": 0.3801000000021304
+     "runtimeMs": 0.40129999999771826
     },
     "astar": {
      "found": true,
@@ -2852,7 +2852,7 @@
      "nodes": 3633,
      "maxFrontier": 201,
      "edges": 127,
-     "runtimeMs": 5.435599999997066
+     "runtimeMs": 5.5046000000002095
     }
    },
    {
@@ -2864,7 +2864,7 @@
      "nodes": 23700,
      "maxFrontier": 644,
      "edges": 93,
-     "runtimeMs": 28.71410000000469
+     "runtimeMs": 26.604700000003504
     },
     "dfs": {
      "found": true,
@@ -2874,7 +2874,7 @@
      "nodes": 57496,
      "maxFrontier": 4539,
      "edges": 5737,
-     "runtimeMs": 49.68209999999817
+     "runtimeMs": 49.84979999999632
     },
     "ucs": {
      "found": true,
@@ -2884,7 +2884,7 @@
      "nodes": 10638,
      "maxFrontier": 294,
      "edges": 142,
-     "runtimeMs": 39.322299999999814
+     "runtimeMs": 15.798999999999069
     },
     "greedy": {
      "found": true,
@@ -2894,7 +2894,7 @@
      "nodes": 154,
      "maxFrontier": 159,
      "edges": 141,
-     "runtimeMs": 0.7168000000019674
+     "runtimeMs": 0.2720999999946798
     },
     "astar": {
      "found": true,
@@ -2904,7 +2904,7 @@
      "nodes": 2223,
      "maxFrontier": 248,
      "edges": 142,
-     "runtimeMs": 8.245199999997567
+     "runtimeMs": 4.816400000003341
     }
    },
    {
@@ -2916,7 +2916,7 @@
      "nodes": 44131,
      "maxFrontier": 929,
      "edges": 121,
-     "runtimeMs": 55.68890000000101
+     "runtimeMs": 72.96459999999934
     },
     "dfs": {
      "found": true,
@@ -2926,7 +2926,7 @@
      "nodes": 63886,
      "maxFrontier": 4789,
      "edges": 3824,
-     "runtimeMs": 59.197699999996985
+     "runtimeMs": 63.08480000000418
     },
     "ucs": {
      "found": true,
@@ -2936,7 +2936,7 @@
      "nodes": 38881,
      "maxFrontier": 372,
      "edges": 178,
-     "runtimeMs": 56.95049999999901
+     "runtimeMs": 62.56790000000183
     },
     "greedy": {
      "found": true,
@@ -2946,7 +2946,7 @@
      "nodes": 2401,
      "maxFrontier": 224,
      "edges": 230,
-     "runtimeMs": 2.9035000000003492
+     "runtimeMs": 3.2999999999956344
     },
     "astar": {
      "found": true,
@@ -2956,7 +2956,7 @@
      "nodes": 9893,
      "maxFrontier": 210,
      "edges": 178,
-     "runtimeMs": 17.317900000001828
+     "runtimeMs": 16.871800000000803
     }
    },
    {
@@ -2968,7 +2968,7 @@
      "nodes": 27054,
      "maxFrontier": 468,
      "edges": 113,
-     "runtimeMs": 33.37069999999949
+     "runtimeMs": 32.00660000000062
     },
     "dfs": {
      "found": true,
@@ -2978,7 +2978,7 @@
      "nodes": 39228,
      "maxFrontier": 4374,
      "edges": 10558,
-     "runtimeMs": 36.76120000000083
+     "runtimeMs": 38.46780000000581
     },
     "ucs": {
      "found": true,
@@ -2988,7 +2988,7 @@
      "nodes": 26286,
      "maxFrontier": 315,
      "edges": 196,
-     "runtimeMs": 37.418699999994715
+     "runtimeMs": 37.05739999999787
     },
     "greedy": {
      "found": true,
@@ -2998,7 +2998,7 @@
      "nodes": 238,
      "maxFrontier": 197,
      "edges": 205,
-     "runtimeMs": 0.343300000000454
+     "runtimeMs": 0.3603999999977532
     },
     "astar": {
      "found": true,
@@ -3008,7 +3008,7 @@
      "nodes": 7324,
      "maxFrontier": 446,
      "edges": 196,
-     "runtimeMs": 13.428299999999581
+     "runtimeMs": 13.415200000003097
     }
    },
    {
@@ -3020,7 +3020,7 @@
      "nodes": 24272,
      "maxFrontier": 1048,
      "edges": 79,
-     "runtimeMs": 29.413000000000466
+     "runtimeMs": 29.731500000001688
     },
     "dfs": {
      "found": true,
@@ -3030,7 +3030,7 @@
      "nodes": 59852,
      "maxFrontier": 4451,
      "edges": 6182,
-     "runtimeMs": 54.59520000000339
+     "runtimeMs": 56.61909999999625
     },
     "ucs": {
      "found": true,
@@ -3040,7 +3040,7 @@
      "nodes": 47329,
      "maxFrontier": 498,
      "edges": 154,
-     "runtimeMs": 78.91930000000139
+     "runtimeMs": 78.29089999999997
     },
     "greedy": {
      "found": true,
@@ -3050,7 +3050,7 @@
      "nodes": 295,
      "maxFrontier": 199,
      "edges": 200,
-     "runtimeMs": 0.3418000000019674
+     "runtimeMs": 0.4750999999960186
     },
     "astar": {
      "found": true,
@@ -3060,7 +3060,7 @@
      "nodes": 6465,
      "maxFrontier": 440,
      "edges": 154,
-     "runtimeMs": 11.713400000000547
+     "runtimeMs": 17.443799999993644
     }
    },
    {
@@ -3072,7 +3072,7 @@
      "nodes": 10874,
      "maxFrontier": 681,
      "edges": 60,
-     "runtimeMs": 12.693599999998696
+     "runtimeMs": 19.958900000005087
     },
     "dfs": {
      "found": true,
@@ -3082,7 +3082,7 @@
      "nodes": 3051,
      "maxFrontier": 891,
      "edges": 1960,
-     "runtimeMs": 3.1428999999989173
+     "runtimeMs": 3.509299999997893
     },
     "ucs": {
      "found": true,
@@ -3092,7 +3092,7 @@
      "nodes": 13904,
      "maxFrontier": 389,
      "edges": 107,
-     "runtimeMs": 20.027100000006612
+     "runtimeMs": 19.741800000003423
     },
     "greedy": {
      "found": true,
@@ -3102,7 +3102,7 @@
      "nodes": 134,
      "maxFrontier": 79,
      "edges": 103,
-     "runtimeMs": 0.256600000000617
+     "runtimeMs": 0.2430000000022119
     },
     "astar": {
      "found": true,
@@ -3112,7 +3112,7 @@
      "nodes": 1987,
      "maxFrontier": 147,
      "edges": 107,
-     "runtimeMs": 3.145200000006298
+     "runtimeMs": 3.4737999999997555
     }
    },
    {
@@ -3124,7 +3124,7 @@
      "nodes": 24603,
      "maxFrontier": 1060,
      "edges": 60,
-     "runtimeMs": 30.598400000002584
+     "runtimeMs": 33.48479999999836
     },
     "dfs": {
      "found": true,
@@ -3134,7 +3134,7 @@
      "nodes": 856,
      "maxFrontier": 339,
      "edges": 646,
-     "runtimeMs": 0.4812000000019907
+     "runtimeMs": 0.6221999999979744
     },
     "ucs": {
      "found": true,
@@ -3144,7 +3144,7 @@
      "nodes": 42996,
      "maxFrontier": 605,
      "edges": 137,
-     "runtimeMs": 85.2274999999936
+     "runtimeMs": 72.48950000000332
     },
     "greedy": {
      "found": true,
@@ -3154,7 +3154,7 @@
      "nodes": 245,
      "maxFrontier": 92,
      "edges": 116,
-     "runtimeMs": 0.3018999999985681
+     "runtimeMs": 0.21970000000146683
     },
     "astar": {
      "found": true,
@@ -3164,7 +3164,7 @@
      "nodes": 4917,
      "maxFrontier": 389,
      "edges": 137,
-     "runtimeMs": 9.006500000003143
+     "runtimeMs": 9.42109999999957
     }
    },
    {
@@ -3176,7 +3176,7 @@
      "nodes": 34390,
      "maxFrontier": 1142,
      "edges": 101,
-     "runtimeMs": 69.5801999999967
+     "runtimeMs": 43.6849000000002
     },
     "dfs": {
      "found": true,
@@ -3186,7 +3186,7 @@
      "nodes": 19283,
      "maxFrontier": 3207,
      "edges": 8219,
-     "runtimeMs": 19.5937000000049
+     "runtimeMs": 18.81810000000405
     },
     "ucs": {
      "found": true,
@@ -3196,7 +3196,7 @@
      "nodes": 26945,
      "maxFrontier": 397,
      "edges": 178,
-     "runtimeMs": 36.19079999999667
+     "runtimeMs": 54.1417999999976
     },
     "greedy": {
      "found": true,
@@ -3206,7 +3206,7 @@
      "nodes": 1005,
      "maxFrontier": 191,
      "edges": 169,
-     "runtimeMs": 0.9087999999974272
+     "runtimeMs": 1.226699999999255
     },
     "astar": {
      "found": true,
@@ -3216,7 +3216,7 @@
      "nodes": 5234,
      "maxFrontier": 299,
      "edges": 178,
-     "runtimeMs": 8.54149999999936
+     "runtimeMs": 8.785000000003492
     }
    },
    {
@@ -3228,7 +3228,7 @@
      "nodes": 28338,
      "maxFrontier": 1101,
      "edges": 92,
-     "runtimeMs": 34.016999999999825
+     "runtimeMs": 36.113400000002
     },
     "dfs": {
      "found": true,
@@ -3238,7 +3238,7 @@
      "nodes": 50158,
      "maxFrontier": 3482,
      "edges": 6933,
-     "runtimeMs": 45.87299999999959
+     "runtimeMs": 44.64509999999427
     },
     "ucs": {
      "found": true,
@@ -3248,7 +3248,7 @@
      "nodes": 31394,
      "maxFrontier": 398,
      "edges": 186,
-     "runtimeMs": 48.696600000002945
+     "runtimeMs": 48.914700000001176
     },
     "greedy": {
      "found": true,
@@ -3258,7 +3258,7 @@
      "nodes": 513,
      "maxFrontier": 253,
      "edges": 301,
-     "runtimeMs": 0.5936000000001513
+     "runtimeMs": 0.9944000000032247
     },
     "astar": {
      "found": true,
@@ -3268,7 +3268,7 @@
      "nodes": 7927,
      "maxFrontier": 512,
      "edges": 186,
-     "runtimeMs": 13.93239999999787
+     "runtimeMs": 23.02799999999843
     }
    },
    {
@@ -3280,7 +3280,7 @@
      "nodes": 43756,
      "maxFrontier": 1072,
      "edges": 96,
-     "runtimeMs": 57.658500000005006
+     "runtimeMs": 61.74659999999858
     },
     "dfs": {
      "found": true,
@@ -3290,7 +3290,7 @@
      "nodes": 21054,
      "maxFrontier": 3262,
      "edges": 7551,
-     "runtimeMs": 19.819900000002235
+     "runtimeMs": 19.83289999999397
     },
     "ucs": {
      "found": true,
@@ -3300,7 +3300,7 @@
      "nodes": 24949,
      "maxFrontier": 350,
      "edges": 122,
-     "runtimeMs": 36.388099999996484
+     "runtimeMs": 36.150000000001455
     },
     "greedy": {
      "found": true,
@@ -3310,7 +3310,7 @@
      "nodes": 315,
      "maxFrontier": 116,
      "edges": 156,
-     "runtimeMs": 0.3405999999959022
+     "runtimeMs": 0.3352999999988242
     },
     "astar": {
      "found": true,
@@ -3320,7 +3320,7 @@
      "nodes": 4990,
      "maxFrontier": 286,
      "edges": 122,
-     "runtimeMs": 8.418000000005122
+     "runtimeMs": 8.658100000000559
     }
    },
    {
@@ -3332,7 +3332,7 @@
      "nodes": 10566,
      "maxFrontier": 568,
      "edges": 58,
-     "runtimeMs": 11.091599999999744
+     "runtimeMs": 11.119699999995646
     },
     "dfs": {
      "found": true,
@@ -3342,7 +3342,7 @@
      "nodes": 51242,
      "maxFrontier": 4474,
      "edges": 5396,
-     "runtimeMs": 49.20200000000477
+     "runtimeMs": 46.00200000000041
     },
     "ucs": {
      "found": true,
@@ -3352,7 +3352,7 @@
      "nodes": 16312,
      "maxFrontier": 257,
      "edges": 62,
-     "runtimeMs": 21.406300000002375
+     "runtimeMs": 22.48909999999887
     },
     "greedy": {
      "found": true,
@@ -3362,7 +3362,7 @@
      "nodes": 149,
      "maxFrontier": 120,
      "edges": 103,
-     "runtimeMs": 0.23449999999866122
+     "runtimeMs": 0.25909999999566935
     },
     "astar": {
      "found": true,
@@ -3372,7 +3372,7 @@
      "nodes": 2065,
      "maxFrontier": 155,
      "edges": 62,
-     "runtimeMs": 2.778200000000652
+     "runtimeMs": 2.9992999999958556
     }
    },
    {
@@ -3384,7 +3384,7 @@
      "nodes": 38256,
      "maxFrontier": 1075,
      "edges": 74,
-     "runtimeMs": 49.879500000002736
+     "runtimeMs": 52.0653999999995
     },
     "dfs": {
      "found": true,
@@ -3394,7 +3394,7 @@
      "nodes": 37219,
      "maxFrontier": 4448,
      "edges": 10055,
-     "runtimeMs": 37.00539999999455
+     "runtimeMs": 36.22389999999723
     },
     "ucs": {
      "found": true,
@@ -3404,7 +3404,7 @@
      "nodes": 16341,
      "maxFrontier": 387,
      "edges": 78,
-     "runtimeMs": 40.06910000000062
+     "runtimeMs": 25.00560000000405
     },
     "greedy": {
      "found": true,
@@ -3414,7 +3414,7 @@
      "nodes": 101,
      "maxFrontier": 96,
      "edges": 87,
-     "runtimeMs": 0.11950000000069849
+     "runtimeMs": 0.20500000000174623
     },
     "astar": {
      "found": true,
@@ -3424,7 +3424,7 @@
      "nodes": 1448,
      "maxFrontier": 185,
      "edges": 78,
-     "runtimeMs": 2.4123000000035972
+     "runtimeMs": 2.1754999999975553
     }
    }
   ]
