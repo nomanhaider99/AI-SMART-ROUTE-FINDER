@@ -203,8 +203,8 @@ The address bar always describes the trip, so it can be bookmarked or shared. Ev
 ![UCS spreading out during the search animation](docs/screenshots/07-animation-ucs.jpg)
 ![A reported closure and the recalculated route](docs/screenshots/12-after-closure.jpg)
 
-All screenshots are in [`docs/screenshots`](docs/screenshots). Map data and tiles
-© OpenStreetMap contributors.
+All screenshots are in [`docs/screenshots`](docs/screenshots). Map data © OpenStreetMap
+contributors; base map from OpenFreeMap (vector tiles, drawn with English labels).
 
 ### Place search
 
@@ -214,7 +214,7 @@ when you press Enter, to OpenStreetMap's public
 which caches results and sends at most one request per second. Set `GEOCODER_ENABLED=false`
 to keep search fully local. For a public deployment, set `GEOCODER_USER_AGENT` to identify
 your deployment, and review the usage policy: heavy use needs another provider. The same
-applies to the public map tiles.
+applies to the OpenFreeMap tiles; they need no key, but keep the attribution.
 
 ### How the web app reaches the API
 

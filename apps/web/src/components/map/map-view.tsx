@@ -10,9 +10,10 @@ import type { LatLngInput, TrafficEdge } from '@trf/shared';
 import L from 'leaflet';
 import { useTheme } from 'next-themes';
 import { useEffect, useMemo, useRef } from 'react';
-import { MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Polyline, useMap, useMapEvents } from 'react-leaflet';
 import type { Playback } from '@/lib/playback';
 import { mergeDirections } from '@/lib/roads';
+import { BasemapLayer } from './basemap-layer';
 import { ExplorationLayer } from './exploration-layer';
 import { CONGESTION_WEIGHTS, MAP_PALETTES, type MapPalette } from './palette';
 
@@ -222,6 +223,31 @@ function ExplorationOverlay({
   return null;
 }
 
+declare global {
+  interface Window {
+    /** The Leaflet map, for the browser tests, which need to find a place on screen. */
+    __trfMap?: L.Map;
+  }
+}
+
+/**
+ * Exposes the map to the browser tests, and makes leaving the page safe. Leaflet times
+ * the end of a zoom animation and, if the map was removed meanwhile (the user went to
+ * another page within a quarter of a second), the timer throws. Clearing Leaflet's
+ * "zoom animation running" flag makes that timer do nothing.
+ */
+function ExposeMap() {
+  const map = useMap();
+  useEffect(() => {
+    window.__trfMap = map;
+    return () => {
+      delete window.__trfMap;
+      (map as L.Map & { _animatingZoom?: boolean })._animatingZoom = false;
+    };
+  }, [map]);
+  return null;
+}
+
 function FitToRequest({ request }: { request: MapViewProps['fitRequest'] }) {
   const map = useMap();
   useEffect(() => {
@@ -239,11 +265,8 @@ export default function MapView(props: MapViewProps) {
 
   return (
     <MapContainer center={INITIAL_CENTRE} zoom={INITIAL_ZOOM} className="h-full w-full" keyboard>
-      <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        maxZoom={19}
-      />
+      <BasemapLayer />
+      <ExposeMap />
       <Events
         onMapClick={props.onMapClick}
         onViewChange={props.onViewChange}
