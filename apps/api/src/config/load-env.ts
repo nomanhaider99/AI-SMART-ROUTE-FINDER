@@ -13,7 +13,10 @@ function findRepoRoot(from: string): string {
     if (existsSync(manifest) && readFileSync(manifest, 'utf8').includes('"workspaces"')) {
       return folder + sep;
     }
-    if (dirname(folder) === folder) throw new Error('Cannot find the repository root');
+    // A deployed bundle (for example a Vercel function) ships without the workspace
+    // manifest. There is no repository there and no .env file either: settings come
+    // from real environment variables, so fall back to the working directory.
+    if (dirname(folder) === folder) return process.cwd() + sep;
   }
 }
 
