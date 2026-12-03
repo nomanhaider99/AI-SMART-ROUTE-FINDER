@@ -170,6 +170,14 @@ export const OPERATIONS: Operation[] = [
   },
   {
     method: 'get',
+    path: '/search/suggest',
+    tag: 'Search',
+    summary: 'Suggestions while typing: imported places, then street names',
+    parameters: [query('q', { type: 'string', minLength: 2, maxLength: 80 }, true)],
+    ok: { 200: placeListResponseSchema },
+  },
+  {
+    method: 'get',
     path: '/search/places',
     tag: 'Search',
     summary: 'Landmarks through OpenStreetMap Nominatim',

@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * A search box for one end of the trip. Street names are suggested while typing
- * (from our own map data). Pressing Enter without choosing one also searches
- * landmarks through OpenStreetMap. Follows the ARIA combobox pattern.
+ * A search box for one end of the trip. Places (neighbourhoods, chowks, landmarks) and
+ * street names are suggested while typing, from our own data. Pressing Enter without
+ * choosing one also searches OpenStreetMap online. Follows the ARIA combobox pattern.
  */
 import type { Place } from '@trf/shared';
 import { Crosshair, LocateFixed, MousePointerClick } from 'lucide-react';
@@ -48,13 +48,13 @@ export function LocationField({
     if (text.length < 2) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      api.searchStreets(text, controller.signal).then(
+      api.suggestPlaces(text, controller.signal).then(
         (response) => {
           setPlaces(response.places);
           setActive(-1);
           setMessage(
             response.places.length === 0
-              ? 'No street matches. Press Enter to search places.'
+              ? 'No match here. Press Enter to search online.'
               : undefined,
           );
         },
@@ -90,9 +90,15 @@ export function LocationField({
     setMessage('Searching places...');
     try {
       const response = await api.searchPlaces(text, controller.signal);
-      setPlaces((current) => [...current.filter((p) => p.source === 'street'), ...response.places]);
+      setPlaces((current) => {
+        const known = new Set(current.map((p) => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`));
+        return [
+          ...current,
+          ...response.places.filter((p) => !known.has(`${p.lat.toFixed(4)},${p.lng.toFixed(4)}`)),
+        ];
+      });
       setActive(-1);
-      setMessage(response.places.length === 0 ? 'No places found in the map area.' : undefined);
+      setMessage(response.places.length === 0 ? 'No more places found online.' : undefined);
     } catch (error) {
       if (controller.signal.aborted) return;
       setMessage(
@@ -204,8 +210,8 @@ export function LocationField({
             ))}
           </ul>
           <div className="border-t px-3 py-2 text-xs text-muted-foreground">
-            <p aria-live="polite">{message ?? 'Press Enter to search places too.'}</p>
-            {places.some((place) => place.source === 'osm') && (
+            <p aria-live="polite">{message ?? 'Press Enter to search online too.'}</p>
+            {places.some((place) => place.source !== 'street') && (
               <p>Places © OpenStreetMap contributors</p>
             )}
           </div>

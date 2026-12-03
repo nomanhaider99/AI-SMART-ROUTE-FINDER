@@ -68,6 +68,7 @@ Run from the repo root. Setup steps are in README.md.
 | Run migrations | `npm run db:migrate` |
 | Generate a migration | `npm run db:generate` |
 | Import road data | `npm run import:osm` (`-- --refresh`, `-- --force`) |
+| Import search places | `npm run import:places` (`-- --refresh`); restart the API after |
 | Seed | `npm run seed` (needs `ADMIN_PASSWORD` in `.env`) |
 | Run API and web (dev) | `npm run dev` |
 | Test | `npm test` |

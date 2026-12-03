@@ -25,7 +25,7 @@ export const bboxSchema = z
     error: 'south must be below north, and west must be left of east',
   });
 
-export const DEFAULT_BBOX = '24.780,66.970,24.970,67.150';
+export const DEFAULT_BBOX = '24.780,66.950,25.030,67.420';
 
 export const contains = (box: BoundingBox, point: { lat: number; lng: number }): boolean =>
   point.lat >= box.south &&

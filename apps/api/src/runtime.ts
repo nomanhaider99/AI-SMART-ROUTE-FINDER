@@ -22,6 +22,8 @@ import { loadEnv } from './config/load-env';
 import { createDatabase } from './db/client';
 import { getGraphBounds, loadGraphData } from './graph/graph-repository';
 import { GraphStore } from './graph/graph-store';
+import { createPlaceSearch } from './search/place-index';
+import { loadPlaceRecords } from './search/place-repository';
 import { createRouteRepository } from './routing/route-repository';
 
 /** Builds everything the API needs. Shared by the long-running server and the Vercel entry. */
@@ -120,6 +122,7 @@ export function createRuntime() {
     geocoder: env.GEOCODER_ENABLED
       ? createNominatimGeocoder({ url: env.GEOCODER_URL, userAgent: env.GEOCODER_USER_AGENT })
       : undefined,
+    placeSearch: createPlaceSearch(() => loadPlaceRecords(database.db)),
     auth: {
       users: createUserRepository(database.db),
       tokens: createTokenService(env.JWT_SECRET),

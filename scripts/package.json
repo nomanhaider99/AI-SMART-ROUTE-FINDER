@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "import:osm": "tsx import-osm.ts",
+    "import:places": "tsx import-places.ts",
     "seed": "tsx seed.ts",
     "typecheck": "tsc -p tsconfig.json",
     "perf:explain": "tsx explain.ts",

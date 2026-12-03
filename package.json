@@ -16,6 +16,7 @@
     "db:generate": "npm run db:generate -w @trf/api",
     "db:migrate": "npm run db:migrate -w @trf/api",
     "import:osm": "npm run import:osm -w @trf/scripts --",
+    "import:places": "npm run import:places -w @trf/scripts --",
     "seed": "npm run seed -w @trf/scripts",
     "test": "vitest run",
     "test:watch": "vitest",

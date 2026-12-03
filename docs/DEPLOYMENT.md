@@ -23,7 +23,15 @@ map ([PERFORMANCE.md](PERFORMANCE.md)):
 | `NODE_OPTIONS=--max-old-space-size=300` |      264 MB |          474 MB | about a third of the uncapped rate |
 | no limit                                |      277 MB |          734 MB | full                               |
 
-A **512 MB** instance needs the limit, and has only about 40 MB to spare. Linux may differ. If
+> **The default map is now larger.** Those figures were measured on the original map of about
+> 68,000 nodes. The default (`OSM_BBOX`) now covers most of Karachi: 146,606 nodes and 413,683
+> directed edges, about twice the data. In development the API used about **620 MB** after loading
+> it and answering a few routes (not a load test). Treat a **512 MB** instance as too small for the
+> default map: use **2 GB** (with `NODE_OPTIONS=--max-old-space-size=1536`), or import a smaller
+> area with `OSM_BBOX`. Loading the graph also takes about twice as long, which matters for
+> the Vercel option below.
+
+A **512 MB** instance needs the limit (for the original map), and has only about 40 MB to spare. Linux may differ. If
 the service runs out of memory, use an instance with **1 GB or more** (then use
 `--max-old-space-size=768`), or import a smaller area with `OSM_BBOX`.
 
@@ -217,7 +225,7 @@ this project's URL and redeploy it.
 What to expect:
 
 - **Cold starts.** The first request on a new instance loads the graph from the database; allow
-  for 10 to 30 seconds. Loading from far away (another continent) was 70 s in one local test.
+  for 20 to 60 seconds with the default map (it is about twice the size of the original). Loading from far away (another continent) was 70 s in one local test.
 - **Rate limits are per instance**, so they are weaker than with one server.
 - **No scheduler.** Live traffic is recomputed from the clock when stale. Old search traces are
   pruned when an instance starts, on a best-effort basis.
@@ -233,7 +241,7 @@ every few minutes avoids sleeping, if the platform's terms allow it.
 
 ## Checks after deploying
 
-1. `https://<api>/api/v1/health` returns `status: "ok"` with about 68,000 nodes.
+1. `https://<api>/api/v1/health` returns `status: "ok"` with the node count of your import (146,606 for the default map).
 2. On the website: register, find a route, compare, animate, save, and reload the page; you
    should stay signed in.
 3. Sign in as the admin, force rush hour, check the map shows it, then return to normal.

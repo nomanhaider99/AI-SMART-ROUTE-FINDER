@@ -64,7 +64,7 @@ export const placeSchema = z.object({
   detail: z.string(),
   lat: z.number(),
   lng: z.number(),
-  source: z.enum(['street', 'osm']),
+  source: z.enum(['street', 'osm', 'place']),
 });
 export type Place = z.infer<typeof placeSchema>;
 export const placeListResponseSchema = z.object({ places: z.array(placeSchema) });

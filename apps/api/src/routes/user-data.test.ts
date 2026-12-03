@@ -10,6 +10,7 @@ import {
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
 import { createNominatimGeocoder, type Geocoder } from '../search/geocoder';
+import { createPlaceSearch } from '../search/place-index';
 import { CITY, cityGraph } from '../testing/fixtures';
 import { createTestApp } from '../testing/test-app';
 
@@ -219,6 +220,63 @@ describe('search', () => {
       minLng: 67.01,
       maxLat: 24.87,
       maxLng: 67.04,
+    });
+  });
+
+  describe('suggestions while typing', () => {
+    const withPlaces = () =>
+      createTestApp({
+        graph: () => Promise.resolve(cityGraph()),
+        overrides: {
+          placeSearch: createPlaceSearch(() =>
+            Promise.resolve([
+              {
+                name: 'Main Market',
+                altNames: [],
+                kind: 'Market',
+                detail: 'Market · near Saddar',
+                importance: 6,
+                lat: 24.86,
+                lng: 67.02,
+              },
+            ]),
+          ),
+        },
+      });
+
+    it('answers from imported places before the road graph is loaded', async () => {
+      const found = await places('/api/v1/search/suggest?q=main+mark', withPlaces());
+      expect(found).toEqual([
+        {
+          label: 'Main Market',
+          detail: 'Market · near Saddar',
+          lat: 24.86,
+          lng: 67.02,
+          source: 'place',
+        },
+      ]);
+    });
+
+    it('adds street names once the graph is loaded', async () => {
+      const testApp = withPlaces();
+      await testApp.snapshot();
+      const found = await places('/api/v1/search/suggest?q=main', testApp);
+      expect(found.map((p) => [p.label, p.source])).toEqual([
+        ['Main Market', 'place'],
+        ['Main Road', 'street'],
+      ]);
+    });
+
+    it('still works, with streets only, when no places were imported', async () => {
+      const testApp = setUp();
+      await testApp.snapshot();
+      const found = await places('/api/v1/search/suggest?q=main', testApp);
+      expect(found.map((p) => p.source)).toEqual(['street']);
+    });
+
+    it('rejects text that is too short', async () => {
+      const response = await request(withPlaces().app).get('/api/v1/search/suggest?q=a');
+      expect(response.status).toBe(400);
     });
   });
 

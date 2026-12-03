@@ -56,6 +56,27 @@ export const nodes = pgTable(
   (table) => [index('nodes_lat_lng_idx').on(table.lat, table.lng)],
 );
 
+/**
+ * Named places (neighbourhoods, chowks, landmarks, shops...) imported from OpenStreetMap
+ * for search. They are independent of the road graph: a place may lie outside it.
+ */
+export const places = pgTable('places', {
+  id: serial('id').primaryKey(),
+  /** For example "node/123": keeps re-imports from duplicating a place. */
+  osmRef: text('osm_ref').notNull().unique(),
+  /** The name shown in results. */
+  name: text('name').notNull(),
+  /** Every other spelling or language the place is known by. */
+  altNames: text('alt_names').array().notNull(),
+  kind: text('kind').notNull(),
+  /** Shown under the name, for example "Mall · near Clifton". */
+  detail: text('detail').notNull(),
+  /** 1 (a cafe) to 10 (a city); breaks ties between equally good matches. */
+  importance: smallint('importance').notNull(),
+  lat: doublePrecision('lat').notNull(),
+  lng: doublePrecision('lng').notNull(),
+});
+
 /** A polyline as [lat, lng] pairs, ordered from `from_node` to `to_node`. */
 export type EdgeGeometry = [number, number][];
 

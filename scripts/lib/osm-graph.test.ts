@@ -201,7 +201,7 @@ describe('buildRoadGraph', () => {
 
 describe('bboxSchema', () => {
   it('parses the default box', () => {
-    expect(bbox).toEqual({ south: 24.78, west: 66.97, north: 24.97, east: 67.15 });
+    expect(bbox).toEqual({ south: 24.78, west: 66.95, north: 25.03, east: 67.42 });
   });
 
   it.each(['1,2,3', '25,67,24,68', '24,68,25,67', 'a,b,c,d', '24,,25,68'])(

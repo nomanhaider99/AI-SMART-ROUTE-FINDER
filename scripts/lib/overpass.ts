@@ -26,7 +26,7 @@ export type OverpassWay = Extract<OverpassElement, { type: 'way' }>;
 export function buildQuery({ south, west, north, east }: BoundingBox): string {
   const highways = ROAD_TYPES.join('|');
   return [
-    `[out:json][timeout:180][bbox:${south},${west},${north},${east}];`,
+    `[out:json][timeout:300][bbox:${south},${west},${north},${east}];`,
     `way["highway"~"^(${highways})$"];`,
     // Return the ways plus every node they reference.
     '(._;>;);',
@@ -49,7 +49,11 @@ export function parseOverpassResponse(raw: string): OverpassElement[] {
 const RETRYABLE_STATUS = new Set([429, 502, 503, 504]);
 const MAX_ATTEMPTS = 4;
 
-async function download(url: string, query: string, log: (line: string) => void): Promise<string> {
+export async function download(
+  url: string,
+  query: string,
+  log: (line: string) => void,
+): Promise<string> {
   for (let attempt = 1; ; attempt++) {
     let failure: string;
     try {
@@ -57,7 +61,7 @@ async function download(url: string, query: string, log: (line: string) => void)
         method: 'POST',
         headers: { 'user-agent': 'osm-road-graph-importer/0.1', accept: 'application/json' },
         body: new URLSearchParams({ data: query }),
-        signal: AbortSignal.timeout(240_000),
+        signal: AbortSignal.timeout(330_000),
       });
       if (response.ok) return await response.text();
       failure = `HTTP ${response.status}`;
@@ -79,7 +83,7 @@ async function download(url: string, query: string, log: (line: string) => void)
   }
 }
 
-const readIfPresent = async (path: string): Promise<string | undefined> => {
+export const readIfPresent = async (path: string): Promise<string | undefined> => {
   try {
     return await readFile(path, 'utf8');
   } catch (error) {
@@ -89,7 +93,7 @@ const readIfPresent = async (path: string): Promise<string | undefined> => {
 };
 
 /** Writes via a temporary file, so an interrupted run never leaves half a cache. */
-const writeAtomically = async (path: string, content: string): Promise<void> => {
+export const writeAtomically = async (path: string, content: string): Promise<void> => {
   await writeFile(`${path}.tmp`, content, 'utf8');
   await rename(`${path}.tmp`, path);
 };

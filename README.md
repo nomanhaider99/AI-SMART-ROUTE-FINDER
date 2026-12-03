@@ -101,6 +101,12 @@ Run these from the repository root.
    npm run import:osm
    ```
 
+   Then import the places used by search (neighbourhoods, chowks, landmarks):
+
+   ```sh
+   npm run import:places
+   ```
+
    The first run downloads about 21 MB from the public Overpass API. Busy servers often
    answer with errors, so the importer retries automatically. The response is cached in
    `data/`, and later imports work offline.
@@ -155,6 +161,7 @@ edits will change the numbers slightly.
 | `npm run import:osm`                        | Import the road network (replaces the stored graph)                                                                  |
 | `npm run import:osm -- --refresh`           | Download fresh road data first                                                                                       |
 | `npm run import:osm -- --force`             | Allow deleting incidents and query history during a re-import                                                        |
+| `npm run import:places`                     | Import named places for search (`-- --refresh` downloads again); restart the API afterwards                          |
 | `npm run seed`                              | Upsert traffic profiles; create the admin if missing                                                                 |
 | `npm test`                                  | Run all tests (no database needed)                                                                                   |
 | `npm run test:coverage`                     | Tests plus `routing-core` coverage (fails below 90%)                                                                 |
@@ -208,8 +215,14 @@ contributors; base map from OpenFreeMap (vector tiles, drawn with English labels
 
 ### Place search
 
-Street names are searched in your own database. Landmark search sends the typed text, only
-when you press Enter, to OpenStreetMap's public
+Suggestions appear while you type and come from your own database: named places
+(neighbourhoods, chowks, malls, hospitals, schools, parks and more) imported by
+`npm run import:places`, plus street names from the road map. Matching ignores case,
+hyphens and accents, treats common local variants as one word (DHA and Defence, chowk and
+chowrangi), finds words still being typed and forgives small typing mistakes. The places cover
+all of Karachi (`PLACES_BBOX`), including areas outside the road map; choosing one there
+says that no road is close enough. Pressing Enter without choosing a suggestion also sends the
+typed text to OpenStreetMap's public
 [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) service through the API,
 which caches results and sends at most one request per second. Set `GEOCODER_ENABLED=false`
 to keep search fully local. For a public deployment, set `GEOCODER_USER_AGENT` to identify
@@ -226,27 +239,27 @@ web app is **built**.
 
 All paths start with `/api/v1`. "Login" means a session cookie is required.
 
-| Method    | Path                                                 | Access                                      | Purpose                                                                      |
-| --------- | ---------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------- |
-| GET       | `/health`                                            | public                                      | Database and road graph check (503 until both are ready); never rate limited |
-| GET       | `/graph/bounds`                                      | public                                      | Node and edge counts, bounding box                                           |
-| GET       | `/graph/nearest?lat=&lng=`                           | public                                      | Snap a point to the nearest node                                             |
-| POST      | `/route`                                             | public                                      | Run one algorithm                                                            |
-| POST      | `/route/compare`                                     | public                                      | Run all five algorithms on the same query                                    |
-| GET       | `/route/:id/trace?algorithm=`                        | owner, admin; public for anonymous searches | Explored nodes of a saved run                                                |
-| GET       | `/traffic?bbox=&time=&limit=`                        | public                                      | Congestion and incidents on roads in view                                    |
-| POST      | `/auth/register`, `/auth/login`, `/auth/logout`      | public                                      | Accounts and sessions                                                        |
-| GET       | `/auth/me`                                           | login                                       | The signed-in user                                                           |
-| GET       | `/incidents`, `/incidents/:id`                       | public                                      | Current incidents (the reporter is never shown)                              |
-| POST      | `/incidents`                                         | login                                       | Report a closure, accident or roadwork                                       |
-| DELETE    | `/incidents/:id`                                     | reporter or admin                           | Resolve an incident                                                          |
-| GET       | `/graph/nodes/:id/actions?time=`                     | public                                      | A node's outgoing roads and which are closed                                 |
-| GET       | `/search/streets?q=`, `/search/places?q=`            | public                                      | Street suggestions; landmark search                                          |
-| GET, POST | `/saved-routes`                                      | login                                       | List and save routes (at most 100)                                           |
-| DELETE    | `/saved-routes/:id`                                  | owner                                       | Delete a saved route                                                         |
-| GET       | `/history?limit=&offset=`                            | login                                       | Your searches, newest first                                                  |
-| GET       | `/admin/stats`, `/admin/incidents`, `/admin/traffic` | admin                                       | Statistics, moderation list, scenario in force                               |
-| POST      | `/admin/traffic/simulate`                            | admin                                       | Force a traffic scenario for a while                                         |
+| Method    | Path                                                            | Access                                      | Purpose                                                                             |
+| --------- | --------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| GET       | `/health`                                                       | public                                      | Database and road graph check (503 until both are ready); never rate limited        |
+| GET       | `/graph/bounds`                                                 | public                                      | Node and edge counts, bounding box                                                  |
+| GET       | `/graph/nearest?lat=&lng=`                                      | public                                      | Snap a point to the nearest node                                                    |
+| POST      | `/route`                                                        | public                                      | Run one algorithm                                                                   |
+| POST      | `/route/compare`                                                | public                                      | Run all five algorithms on the same query                                           |
+| GET       | `/route/:id/trace?algorithm=`                                   | owner, admin; public for anonymous searches | Explored nodes of a saved run                                                       |
+| GET       | `/traffic?bbox=&time=&limit=`                                   | public                                      | Congestion and incidents on roads in view                                           |
+| POST      | `/auth/register`, `/auth/login`, `/auth/logout`                 | public                                      | Accounts and sessions                                                               |
+| GET       | `/auth/me`                                                      | login                                       | The signed-in user                                                                  |
+| GET       | `/incidents`, `/incidents/:id`                                  | public                                      | Current incidents (the reporter is never shown)                                     |
+| POST      | `/incidents`                                                    | login                                       | Report a closure, accident or roadwork                                              |
+| DELETE    | `/incidents/:id`                                                | reporter or admin                           | Resolve an incident                                                                 |
+| GET       | `/graph/nodes/:id/actions?time=`                                | public                                      | A node's outgoing roads and which are closed                                        |
+| GET       | `/search/suggest?q=`, `/search/streets?q=`, `/search/places?q=` | public                                      | Suggestions while typing (places and streets); street names; online landmark search |
+| GET, POST | `/saved-routes`                                                 | login                                       | List and save routes (at most 100)                                                  |
+| DELETE    | `/saved-routes/:id`                                             | owner                                       | Delete a saved route                                                                |
+| GET       | `/history?limit=&offset=`                                       | login                                       | Your searches, newest first                                                         |
+| GET       | `/admin/stats`, `/admin/incidents`, `/admin/traffic`            | admin                                       | Statistics, moderation list, scenario in force                                      |
+| POST      | `/admin/traffic/simulate`                                       | admin                                       | Force a traffic scenario for a while                                                |
 
 Errors use the shape `{ "error": { "code": "...", "message": "..." } }`. Request and
 response schemas are in `packages/shared/src`.
@@ -440,7 +453,7 @@ docs/                   Report, deployment guide, performance notes, API descrip
 ## Road data
 
 The area is set by `OSM_BBOX` (`south,west,north,east`). The default,
-`24.780,66.970,24.970,67.150`, covers the Clifton, Saddar and Gulshan corridor.
+`24.780,66.950,25.030,67.420`, covers most of Karachi, from Orangi and North Karachi east through Korangi and Malir to Gulshan-e-Hadeed.
 
 How the importer builds the graph:
 

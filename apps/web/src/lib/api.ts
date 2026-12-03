@@ -135,6 +135,8 @@ export const api = {
       { signal: options.signal },
     ),
 
+  suggestPlaces: (q: string, signal?: AbortSignal) =>
+    request(`/search/suggest${query({ q })}`, placeListResponseSchema, { signal }),
   searchStreets: (q: string, signal?: AbortSignal) =>
     request(`/search/streets${query({ q })}`, placeListResponseSchema, { signal }),
   searchPlaces: (q: string, signal?: AbortSignal) =>
