@@ -1,5 +1,5 @@
 /**
- * Production build: bundles the API and the migration script into dist/. Our own
+ * Production build: bundles the API, the migration script and the Vercel entry into dist/. Our own
  * workspace packages (TypeScript source) are compiled into the bundle; packages
  * from npm stay external and are loaded from node_modules.
  */
@@ -22,7 +22,11 @@ const externalDependencies = {
 
 await build({
   absWorkingDir: import.meta.dirname,
-  entryPoints: { server: 'src/server.ts', migrate: 'src/db/migrate.ts' },
+  entryPoints: {
+    server: 'src/server.ts',
+    migrate: 'src/db/migrate.ts',
+    vercel: 'src/vercel.ts',
+  },
   outdir: 'dist',
   bundle: true,
   platform: 'node',

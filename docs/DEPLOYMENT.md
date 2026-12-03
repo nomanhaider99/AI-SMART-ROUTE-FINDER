@@ -197,6 +197,32 @@ endpoint and an `Authorization` header to put in `OTEL_EXPORTER_OTLP_ENDPOINT` a
 `OTEL_EXPORTER_OTLP_HEADERS` (format `Authorization=Basic%20<token>`). Locally, OTLP export
 was checked against a stand-in collector, not against Grafana Cloud.
 
+## API on Vercel (alternative, no card needed)
+
+Use this when a long-running host is not available. It is **less faithful** to the design: the
+API is built for one long-running instance, and on Vercel each function instance keeps its own
+copy of the road graph, result cache and rate-limit counters.
+
+Create a second Vercel project from the same repository with **Root Directory** `apps/api`
+(keep the option to use files outside the root). `apps/api/vercel.json` sets the install and
+build commands, a 60 s limit and the `iad1` region (pick the region next to your database).
+`src/vercel.ts` is the entry; it exports the same Express app as `server.ts`, without a
+listening socket or scheduler.
+
+Set the same API variables as above (`NODE_ENV=production`, `DATABASE_URL` pooled,
+`JWT_SECRET`, `PROXY_SECRET`, `CORS_ORIGIN`, `TRUST_PROXY=1`, `TRACE_RETENTION_DAYS=1`,
+`GEOCODER_USER_AGENT`). Do not set `NODE_OPTIONS`. Then set the web project's `API_URL` to
+this project's URL and redeploy it.
+
+What to expect:
+
+- **Cold starts.** The first request on a new instance loads the graph from the database; allow
+  for 10 to 30 seconds. Loading from far away (another continent) was 70 s in one local test.
+- **Rate limits are per instance**, so they are weaker than with one server.
+- **No scheduler.** Live traffic is recomputed from the clock when stale. Old search traces are
+  pruned when an instance starts, on a best-effort basis.
+- Not verified on Vercel itself; check `/api/v1/health` after deploying.
+
 ## Free-tier sleeping
 
 A sleeping API runs no scheduled jobs. It stays correct anyway: live traffic older than two
